@@ -1,6 +1,29 @@
 # Decision Studio for Figma
 
-Turn brand colors into a design system directly in Figma. Preview color scales, inspect contrast and review semantic roles before applying variables and styles. The Pro generator also builds component libraries with configurable spacing and corner styles.
+Turn three brand colors and a set of fonts into Figma variables and styles. Review contrast and see which variables will be added or updated before you change the file.
+
+[Project website](https://decision-studio.ecision.workers.dev/) · [Build locally](#build-and-try-locally) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Color library](https://github.com/Balii06/decision-studio-core)
+
+| 01 · Choose colors and type | 02 · Review the proposed changes |
+| --- | --- |
+| ![Setup panel with three brand colors and a live type specimen](free-setup.png) | ![Review panel showing variable counts and contrast checks](free-review.png) |
+
+### From preview to Figma
+
+Try the sample palette with **#6366F1**, **#EC4899** and **#8B5CF6**. Inspect the contrast pairs and variable counts. Go back to adjust the colors or choose **Generate in Figma** to apply the changes. Find the result in Variables and Styles.
+
+<details>
+<summary>Watch the setup, review and generation walkthrough (GIF)</summary>
+
+![Decision Studio moves from color setup to a change summary, generation progress and a list of created styles](walkthrough.gif)
+
+</details>
+
+The screenshots and animation show the Review Pilot build with sample data. Controls and counts can vary in the community build. Contrast checks cover the tested color pairs. Verify your final layouts separately.
+
+### What's included
+
+The Free workflow creates light-theme foundations. Pro adds component generation and options for spacing and corner styles.
 
 This repository contains the Free and Pro plugin client. Pro activation still requires a valid license. The hosted licensing service and payment infrastructure are separate from this repository.
 
