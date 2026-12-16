@@ -22,6 +22,6 @@ Run `npm run check` for type checking, linting, generator and interface tests, a
 - `ui.html` and `inhouse/` contain the interface. The build script combines these files.
 - `tests/` contains automated checks.
 
-## Rights
+## License
 
-Copyright © 2026 Muhammad Bilal (Balii06). All rights reserved for original Decision Studio code and assets. This public source repository grants no additional open-source license. Third-party materials retain their own terms, including [Manrope](inhouse/fonts/OFL.txt). The separate [Decision Studio Core](https://github.com/Balii06/decision-studio-core) library remains available under MIT.
+Copyright © 2026 Muhammad Bilal (Balii06). The original Free and Pro client code in this repository is available under the [MIT License](LICENSE). Third-party materials retain their own terms, including [Manrope](inhouse/fonts/OFL.txt). The license does not grant access to hosted services or include the private backend.
