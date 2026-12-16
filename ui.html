@@ -1,0 +1,3149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Decision Studio</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        font-size: 12px;
+        color: var(--figma-color-text);
+        background: var(--figma-color-bg);
+      }
+
+      .app {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+      }
+
+      .app.is-creating header,
+      .app.is-creating .workflow-toolbar {
+        display: none;
+      }
+
+      header {
+        padding: 16px 16px 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 auto;
+        border-radius: 9px;
+        box-shadow: 0 3px 10px rgba(49, 46, 129, 0.24);
+      }
+
+      .brand-copy {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .header-help {
+        width: auto;
+        flex: 0 0 auto;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      .upgrade-cta {
+        border-color: transparent;
+        background: #635bff;
+        color: #fff;
+      }
+
+      .upgrade-cta:hover {
+        background: #5148e5;
+      }
+
+      .upgrade-cta.is-pro {
+        border-color: #22c55e;
+        background: color-mix(in srgb, #22c55e 16%, var(--figma-color-bg));
+        color: var(--figma-color-text);
+      }
+
+      .plan-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .plan-card {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 12px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .plan-card.featured {
+        border-color: #818cf8;
+      }
+
+      .plan-card h3,
+      .plan-card p {
+        margin: 0;
+      }
+
+      .plan-card p,
+      .feature-list {
+        color: var(--figma-color-text-secondary);
+        line-height: 1.45;
+      }
+
+      .feature-list {
+        margin: 0;
+        padding-left: 16px;
+      }
+
+      .usage-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .usage-item {
+        padding: 10px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .usage-item strong,
+      .usage-item span {
+        display: block;
+      }
+
+      .usage-item span {
+        margin-top: 2px;
+        color: var(--figma-color-text-secondary);
+        font-size: 10px;
+      }
+
+      .workflow-toolbar {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px 0;
+      }
+
+      .workflow-toolbar.visible {
+        display: flex;
+      }
+
+      .workflow-toolbar .tabs {
+        flex: 1;
+        padding: 0;
+      }
+
+      .workflow-toolbar .tabs.hidden {
+        display: none;
+      }
+
+      .workflow-chooser {
+        display: grid;
+        gap: 12px;
+      }
+
+      .workflow-chooser-copy h2 {
+        margin: 0 0 5px;
+        font-size: 16px;
+      }
+
+      .workflow-chooser-copy p {
+        margin: 0;
+        color: var(--figma-color-text-secondary);
+        line-height: 1.45;
+      }
+
+      .workflow-card {
+        display: grid;
+        grid-template-columns: 42px 1fr auto;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 14px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 12px;
+        background: var(--figma-color-bg-secondary);
+        color: var(--figma-color-text);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .workflow-card:hover,
+      .workflow-card:focus-visible {
+        border-color: #818cf8;
+        outline: none;
+      }
+
+      .workflow-card-icon {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 10px;
+        background: #6366f1;
+        color: white;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .workflow-card.migration .workflow-card-icon {
+        background: #0891b2;
+      }
+
+      .workflow-card-copy strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 13px;
+      }
+
+      .workflow-card-copy span {
+        display: block;
+        color: var(--figma-color-text-secondary);
+        line-height: 1.4;
+      }
+
+      .workflow-card-arrow {
+        color: var(--figma-color-text-secondary);
+        font-size: 18px;
+      }
+
+      .migration-progress {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 4px;
+      }
+
+      .migration-progress-step {
+        min-width: 0;
+        color: var(--figma-color-text-secondary);
+        font-size: 9px;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .migration-progress-step::before {
+        content: attr(data-step);
+        display: grid;
+        width: 22px;
+        height: 22px;
+        margin: 0 auto 5px;
+        place-items: center;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 50%;
+        background: var(--figma-color-bg);
+      }
+
+      .migration-progress-step.active {
+        color: var(--figma-color-text);
+      }
+
+      .migration-progress-step.active::before {
+        border-color: #6366f1;
+        background: #6366f1;
+        color: white;
+      }
+
+      .migration-progress-step.complete::before {
+        content: '✓';
+        border-color: #22c55e;
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .wizard-actions {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+      }
+
+      .wizard-actions .primary,
+      .wizard-actions .secondary {
+        width: 100%;
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--figma-color-text-secondary);
+        line-height: 1.4;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 4px;
+        padding: 16px 16px 0;
+      }
+
+      .tab {
+        flex: 1;
+        border: none;
+        background: transparent;
+        color: var(--figma-color-text-secondary);
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+      }
+
+      .tab.active {
+        background: var(--figma-color-bg-secondary);
+        color: var(--figma-color-text);
+      }
+
+      .panel {
+        display: none;
+        flex: 1;
+        overflow: auto;
+        padding: 16px;
+      }
+
+      .panel.active {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .generator-hero {
+        padding: 14px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(34, 211, 238, 0.06));
+      }
+
+      .generator-hero h2,
+      .generator-hero p,
+      .config-section h3,
+      .config-section p {
+        margin: 0;
+      }
+
+      .generator-hero h2 {
+        margin-bottom: 5px;
+        font-size: 15px;
+      }
+
+      .generator-hero p,
+      .config-section p {
+        color: var(--figma-color-text-secondary);
+        line-height: 1.45;
+      }
+
+      .config-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 12px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .config-section h3 {
+        font-size: 12px;
+      }
+
+      .config-section.pro-locked {
+        opacity: 0.58;
+      }
+
+      .config-section.pro-locked::after {
+        content: 'Pro · $5 one-time';
+        align-self: flex-start;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 999px;
+        padding: 3px 8px;
+        color: var(--figma-color-text-secondary);
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .color-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .color-grid .color-input {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .color-grid input[type='color'],
+      .color-grid input[type='text'] {
+        width: 100%;
+        flex: none;
+      }
+
+      .creation-panel {
+        justify-content: center;
+        min-height: 0;
+        text-align: center;
+      }
+
+      .creation-card {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding: 24px 20px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 16px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .creation-orbit {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        margin: 0 auto;
+        border: 6px solid rgba(99, 102, 241, 0.15);
+        border-top-color: #6366f1;
+        border-right-color: #22d3ee;
+        border-radius: 50%;
+        animation: creation-spin 1s linear infinite;
+      }
+
+      .creation-orbit::after {
+        position: absolute;
+        inset: 15px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #6366f1, #22d3ee);
+        content: '';
+      }
+
+      @keyframes creation-spin {
+        to { transform: rotate(360deg); }
+      }
+
+      .creation-copy h2,
+      .creation-copy p {
+        margin: 0;
+      }
+
+      .creation-copy h2 {
+        margin-bottom: 6px;
+        font-size: 16px;
+      }
+
+      .creation-copy p {
+        color: var(--figma-color-text-secondary);
+        line-height: 1.45;
+      }
+
+      .creation-percent {
+        color: #818cf8;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .creation-steps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        text-align: left;
+      }
+
+      .creation-step {
+        padding: 8px;
+        border-radius: 8px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text-tertiary, var(--figma-color-text-secondary));
+        font-size: 10px;
+      }
+
+      .creation-step.active {
+        background: rgba(99, 102, 241, 0.14);
+        color: var(--figma-color-text);
+        font-weight: 600;
+      }
+
+      .creation-step.complete {
+        color: var(--figma-color-text-success, #22c55e);
+      }
+
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-weight: 600;
+      }
+
+      #generation-options label {
+        flex-direction: row;
+        align-items: center;
+        padding: 8px 0;
+        cursor: pointer;
+      }
+
+      #generation-options input[type='checkbox'] {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+
+      .color-input {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      input[type='color'] {
+        width: 40px;
+        height: 32px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        padding: 2px;
+        background: var(--figma-color-bg);
+      }
+
+      input[type='text'] {
+        flex: 1;
+        height: 32px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        padding: 0 10px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+        font: inherit;
+      }
+
+      label > select {
+        width: 100%;
+        height: 34px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        padding: 0 10px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+        font: inherit;
+      }
+
+      button.primary {
+        width: 100%;
+        height: 36px;
+        min-height: 36px;
+        flex-shrink: 0;
+        border: none;
+        border-radius: 8px;
+        background: #6366f1;
+        color: white;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button.primary:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      button.secondary {
+        width: 100%;
+        height: 36px;
+        min-height: 36px;
+        flex-shrink: 0;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      #generate-btn {
+        height: 44px;
+        min-height: 44px;
+        border-radius: 10px;
+        font-size: 13px;
+      }
+
+      .review-section {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .review-section h2 {
+        margin: 0;
+        font-size: 13px;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      button.compact {
+        border: 1px solid var(--figma-color-border);
+        border-radius: 6px;
+        padding: 5px 8px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+        font: inherit;
+        font-size: 10px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button.compact:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .palette {
+        display: grid;
+        grid-template-columns: 70px 1fr;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .palette-name {
+        font-weight: 600;
+        text-transform: capitalize;
+      }
+
+      .swatch-row {
+        display: grid;
+        grid-template-columns: repeat(11, 1fr);
+        overflow: hidden;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 6px;
+      }
+
+      .swatch {
+        height: 28px;
+        cursor: help;
+      }
+
+      .impact-list,
+      .contrast-list,
+      .mapping-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .impact-row,
+      .contrast-row,
+      .mapping-row {
+        padding: 10px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .impact-row,
+      .contrast-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .status {
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .status.create,
+      .status.pass,
+      .status.update,
+      .status.reuse {
+        color: #166534;
+        background: #dcfce7;
+      }
+
+      .status.fail {
+        color: #991b1b;
+        background: #fee2e2;
+      }
+
+      .impact-copy {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .impact-detail {
+        color: var(--figma-color-text-secondary);
+        font-size: 10px;
+        line-height: 1.4;
+      }
+
+      .contrast-values {
+        margin-top: 5px;
+        color: var(--figma-color-text-secondary);
+      }
+
+      .contrast-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      button.token-link {
+        max-width: 100%;
+        overflow: hidden;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 6px;
+        padding: 4px 7px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text-secondary);
+        font: inherit;
+        font-size: 10px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      button.token-link:hover {
+        border-color: #6366f1;
+        color: var(--figma-color-text);
+      }
+
+      .mapping-row strong {
+        display: block;
+        margin-bottom: 7px;
+      }
+
+      .mapping-row.highlight {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+      }
+
+      .mapping-controls {
+        display: grid;
+        grid-template-columns: 44px 1fr 44px 1fr;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .mapping-controls select {
+        min-width: 0;
+        height: 30px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 6px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+        font: inherit;
+      }
+
+      .review-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+        gap: 8px;
+        padding: 12px 0 16px;
+        background: var(--figma-color-bg);
+      }
+
+      #review-title { margin: 0; font-size: 20px; }
+      #review-title:focus-visible { outline: 2px solid var(--figma-color-border-selected); outline-offset: 3px; }
+      #panel-review .impact-row, #panel-review .contrast-head, #panel-review .section-heading { flex-wrap: wrap; align-items: flex-start; }
+      #panel-review .impact-copy, #panel-review .contrast-row, #panel-review .mapping-row { min-width: 0; overflow-wrap: anywhere; }
+      #panel-review .impact-detail, #panel-review .contrast-values { color: var(--figma-color-text); line-height: 1.5; }
+      #panel-review .review-actions button { min-width: 0; min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+      #panel-review .contrast-actions button { min-height: 32px; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+      @media (max-width: 340px) { #panel-review .review-actions { grid-template-columns: minmax(0, 1fr); } }
+
+      .audit-intro {
+        padding: 12px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 10px;
+        background: var(--figma-color-bg-secondary);
+        color: var(--figma-color-text-secondary);
+        line-height: 1.5;
+      }
+
+      .audit-intro strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--figma-color-text);
+      }
+
+      .audit-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .metric {
+        padding: 10px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .metric strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 16px;
+      }
+
+      .metric span {
+        color: var(--figma-color-text-secondary);
+        font-size: 10px;
+      }
+
+      .audit-results {
+        display: none;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .audit-results.visible {
+        display: flex;
+      }
+
+      .color-finding {
+        display: grid;
+        grid-template-columns: auto 38px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .color-finding input[type='checkbox'] {
+        width: 16px;
+        height: 16px;
+        accent-color: #6366f1;
+      }
+
+      .token-name-input {
+        width: 100%;
+        height: 28px;
+        margin-top: 6px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 6px;
+        padding: 0 7px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+        font: inherit;
+      }
+
+      .migration-review {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid #6366f1;
+        border-radius: 10px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .migration-review.visible {
+        display: flex;
+      }
+
+      .semantic-stage {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid #8b5cf6;
+        border-radius: 10px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .semantic-stage.visible {
+        display: flex;
+      }
+
+      .semantic-placeholder {
+        padding: 12px;
+        border: 1px dashed var(--figma-color-border);
+        border-radius: 10px;
+        color: var(--figma-color-text-secondary);
+        line-height: 1.5;
+      }
+
+      .semantic-placeholder strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--figma-color-text);
+      }
+
+      .semantic-card {
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr);
+        gap: 9px;
+        padding: 9px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        background: var(--figma-color-bg);
+      }
+
+      .semantic-card select {
+        width: 100%;
+        height: 30px;
+        margin-top: 7px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 6px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+        font: inherit;
+      }
+
+      .migration-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 7px;
+        border-bottom: 1px solid var(--figma-color-border);
+      }
+
+      .finding-swatch {
+        width: 38px;
+        height: 38px;
+        border: 1px solid rgba(127, 127, 127, 0.35);
+        border-radius: 8px;
+      }
+
+      .finding-copy {
+        min-width: 0;
+      }
+
+      .finding-copy strong,
+      .finding-copy span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .finding-copy span {
+        margin-top: 3px;
+        color: var(--figma-color-text-secondary);
+        font-size: 10px;
+      }
+
+      .progress {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 10px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .progress.visible {
+        display: flex;
+      }
+
+      .progress-bar {
+        height: 8px;
+        border-radius: 999px;
+        background: var(--figma-color-bg);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, #6366f1, #ec4899);
+        transition: width 0.2s ease;
+      }
+
+      .progress-label {
+        font-weight: 600;
+      }
+
+      .progress-detail,
+      .result,
+      .error {
+        color: var(--figma-color-text-secondary);
+        line-height: 1.4;
+      }
+
+      .result {
+        display: none;
+        padding: 12px;
+        border-radius: 10px;
+        background: var(--figma-color-bg-success, var(--figma-color-bg-secondary));
+      }
+
+      .result.visible {
+        display: block;
+      }
+
+      .error {
+        display: none;
+        white-space: pre-line;
+        padding: 12px;
+        border-radius: 10px;
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .error.visible {
+        display: block;
+      }
+
+      .summary-list {
+        margin: 8px 0 0;
+        padding-left: 18px;
+      }
+
+      .help-hero {
+        display: grid;
+        gap: 5px;
+        padding: 14px;
+        border: 1px solid #6366f166;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #6366f11f, #8b5cf60f);
+      }
+
+      .help-hero h2,
+      .help-hero p,
+      .help-section h2,
+      .help-section p {
+        margin: 0;
+      }
+
+      .help-nav-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      button.help-nav-card {
+        display: grid;
+        min-height: 76px;
+        gap: 5px;
+        padding: 11px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 10px;
+        background: var(--figma-color-bg-secondary);
+        color: var(--figma-color-text);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      button.help-nav-card:hover,
+      button.help-nav-card:focus-visible {
+        border-color: #818cf8;
+      }
+
+      .help-nav-card strong {
+        font-size: 12px;
+      }
+
+      .help-nav-card span {
+        color: var(--figma-color-text-secondary);
+        font-size: 10px;
+        line-height: 1.35;
+      }
+
+      .help-section {
+        display: grid;
+        gap: 10px;
+        scroll-margin-top: 12px;
+      }
+
+      .help-steps {
+        display: grid;
+        gap: 8px;
+        counter-reset: help-step;
+      }
+
+      .help-step {
+        display: grid;
+        grid-template-columns: 24px 1fr;
+        gap: 9px;
+        align-items: start;
+      }
+
+      .help-step::before {
+        counter-increment: help-step;
+        content: counter(help-step);
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        border-radius: 50%;
+        background: #6366f1;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .help-step strong,
+      .help-step span {
+        display: block;
+      }
+
+      .help-step span,
+      .help-callout p,
+      .help-details p {
+        margin-top: 3px;
+        color: var(--figma-color-text-secondary);
+        line-height: 1.45;
+      }
+
+      .help-callout {
+        display: grid;
+        gap: 4px;
+        padding: 10px;
+        border-left: 3px solid #818cf8;
+        border-radius: 0 8px 8px 0;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .help-details {
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .help-details summary {
+        padding: 10px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .help-details p {
+        padding: 0 10px 10px;
+      }
+
+      .support-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .guide-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .guide-controls-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .guide-controls-row select {
+        flex: 1;
+        height: 32px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+        font: inherit;
+      }
+
+      .guide-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .guide-card {
+        padding: 12px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 10px;
+        background: var(--figma-color-bg-secondary);
+        cursor: pointer;
+      }
+
+      .guide-card:hover {
+        border-color: #6366f1;
+      }
+
+      .guide-card h3 {
+        margin: 0 0 6px;
+        font-size: 12px;
+      }
+
+      .badge {
+        display: inline-block;
+        margin-bottom: 6px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text-secondary);
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .guide-card p {
+        margin: 4px 0;
+        color: var(--figma-color-text-secondary);
+        line-height: 1.4;
+      }
+
+      .guide-card .refs {
+        font-size: 11px;
+        color: var(--figma-color-text-tertiary, var(--figma-color-text-secondary));
+      }
+
+      .empty {
+        color: var(--figma-color-text-secondary);
+        text-align: center;
+        padding: 24px 12px;
+      }
+      .plugin-toast {
+        position: fixed;
+        bottom: 16px;
+        left: 16px;
+        right: 16px;
+        z-index: 1000;
+        padding: 14px;
+        border: 1px solid var(--figma-color-border-warning, #d6a343);
+        border-radius: 12px;
+        background: var(--figma-color-bg, #fff);
+        color: var(--figma-color-text, #222);
+        box-shadow: 0 6px 24px #0003;
+      }
+      .plugin-toast[hidden] { display: none; }
+      .plugin-toast p { margin: 6px 0 12px; line-height: 1.5; }
+      .plugin-toast-actions { display: flex; gap: 8px; }
+      .plugin-toast-actions button { flex: 1; min-height: 36px; }
+    </style>
+  </head>
+  <body>
+    <aside class="plugin-toast" id="foundation-toast" aria-label="Foundation notice" hidden>
+      <div role="status" aria-live="polite" aria-atomic="true" id="foundation-toast-message"></div>
+      <div class="plugin-toast-actions">
+        <button class="primary" id="foundation-toast-setup">Set up foundations</button>
+        <button class="secondary" id="foundation-toast-dismiss">Dismiss</button>
+      </div>
+    </aside>
+    <div class="app">
+      <header>
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 512 512" role="img" aria-labelledby="brand-mark-title">
+            <title id="brand-mark-title">Decision Studio</title>
+            <defs>
+              <linearGradient id="brand-surface" x1="72" y1="48" x2="440" y2="464" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#24213f"></stop><stop offset=".55" stop-color="#11111d"></stop>
+                <stop offset="1" stop-color="#090a11"></stop>
+              </linearGradient>
+              <linearGradient id="brand-band" x1="132" y1="108" x2="389" y2="402" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#d8ccff"></stop><stop offset=".34" stop-color="#a98bff"></stop>
+                <stop offset=".7" stop-color="#7357f6"></stop><stop offset="1" stop-color="#4f46e5"></stop>
+              </linearGradient>
+              <linearGradient id="brand-edge" x1="150" y1="108" x2="150" y2="404" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".72"></stop><stop offset=".4" stop-color="#fff" stop-opacity=".08"></stop><stop offset="1" stop-color="#fff" stop-opacity=".22"></stop></linearGradient>
+            </defs>
+            <rect x="20" y="20" width="472" height="472" rx="124" fill="url(#brand-surface)"></rect><rect x="20.75" y="20.75" width="470.5" height="470.5" rx="123.25" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.5"></rect>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M128 108H248C340.8 108 416 174.3 416 256S340.8 404 248 404H128V108ZM204 176V336H246C299 336 342 300.2 342 256S299 176 246 176H204Z" fill="url(#brand-band)"></path>
+            <path d="M148 130V382" fill="none" stroke="url(#brand-edge)" stroke-width="6" stroke-linecap="round"></path><circle cx="385" cy="174" r="13" fill="#f5f1ff"></circle><circle cx="385" cy="174" r="5" fill="#8b6cff"></circle>
+          </svg>
+          <div class="brand-copy">
+            <h1>Decision Studio</h1>
+            <p class="subtitle">Build a connected Figma design system from your brand.</p>
+          </div>
+          <div class="header-actions">
+            <button class="compact header-help upgrade-cta" id="plans-btn">Upgrade · $5</button>
+            <button class="compact header-help" id="help-btn">Help</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="workflow-toolbar" id="workflow-toolbar">
+        <button class="compact" id="back-to-workflows-btn">← Generator</button>
+        <div class="tabs" id="tabs">
+          <button class="tab" data-tab="generate" data-workflow="generator">Generate</button>
+          <button class="tab" data-tab="review" data-workflow="generator" id="review-tab" disabled>Review</button>
+        </div>
+      </div>
+
+      <section class="panel" id="panel-purchase">
+        <div class="generator-hero">
+          <span class="badge">One-time purchase</span>
+          <h2>Unlock Decision Studio Pro</h2>
+          <p>Pay $5 once. Lemon Squeezy emails your permanent license key after checkout.</p>
+        </div>
+        <div class="review-section">
+          <ul class="feature-list">
+            <li>Light and Dark design tokens</li>
+            <li>Component tokens and accessible component library</li>
+            <li>Reference pages and component-library QA</li>
+            <li>Persistent Pro access after license verification</li>
+          </ul>
+          <button class="primary" id="checkout-btn">Buy Pro for $5</button>
+          <div class="review-section">
+            <label for="license-key"><strong>Already purchased?</strong></label>
+            <p class="impact-detail" id="license-key-help">Paste the license key from your Lemon Squeezy receipt.</p>
+            <input id="license-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="license-key-help license-status" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+            <button class="secondary" id="activate-license-btn">Activate license</button>
+            <div class="impact-detail" id="license-status" role="status" aria-live="polite"></div>
+          </div>
+          <button class="secondary" id="purchase-back-btn">Back to Free generator</button>
+          <div class="impact-detail">Your key is stored only in Figma client storage and sent securely for license verification. Questions? info.decisionstudio@gmail.com</div>
+        </div>
+      </section>
+
+      <section class="panel active" id="panel-generate">
+        <div class="generator-hero">
+          <h2 id="generator-title">Build your free foundation</h2>
+          <p>Choose your brand foundations, preview every decision, and generate a connected Figma library.</p>
+        </div>
+
+        <div class="config-section">
+          <div>
+            <h3>Brand colors</h3>
+            <p>These colors seed accessible 50–950 palettes and a brand-aware neutral scale.</p>
+          </div>
+          <div class="color-grid">
+            <label>
+              Primary
+              <div class="color-input">
+                <input type="color" id="primary-picker" value="#6366F1" />
+                <input type="text" id="primary-hex" value="#6366F1" maxlength="7" />
+              </div>
+            </label>
+            <label>
+              Secondary
+              <div class="color-input">
+                <input type="color" id="secondary-picker" value="#EC4899" />
+                <input type="text" id="secondary-hex" value="#EC4899" maxlength="7" />
+              </div>
+            </label>
+            <label>
+              Tertiary
+              <div class="color-input">
+                <input type="color" id="tertiary-picker" value="#8B5CF6" />
+                <input type="text" id="tertiary-hex" value="#8B5CF6" maxlength="7" />
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="config-section" id="pro-typography-section">
+          <div>
+            <h3>Typography</h3>
+            <p>Use one family everywhere or define a purposeful font pairing.</p>
+          </div>
+          <label>Display and headings<select id="display-font"><option value="Inter">Inter</option></select></label>
+          <label>Body, labels and captions<select id="body-font"><option value="Inter">Inter</option></select></label>
+          <label>Code and monospace<select id="mono-font"><option value="Roboto Mono">Roboto Mono</option></select></label>
+        </div>
+
+        <div class="config-section" id="generation-options" style="display:none">
+          <div><h3>What would you like to generate?</h3><p>Start with the foundations. Add the larger modules when needed.</p></div>
+          <label>Foundations<select id="foundation-mode"><option value="reuse">Use current Figma foundations</option><option value="update" selected>Create / update foundations from plugin settings</option></select></label>
+          <p id="foundation-note">Creating or updating foundations writes the colors and fonts selected above. Review changes before applying.</p>
+          <p>Colors, typography, radius, opacity, effects, and the token reference page.</p>
+          <label><input type="checkbox" id="module-tokens" checked /> Component tokens</label>
+          <label><input type="checkbox" id="module-library" /> Component library · takes longer</label>
+          <label for="project-type" hidden>Project type<select id="project-type" aria-describedby="project-type-hint"><option value="full">Full Library</option><option value="saas-admin">SaaS / Admin</option><option value="marketing-website">Marketing Website</option><option value="mobile-app">Mobile App</option></select></label>
+          <p id="project-type-hint" hidden>Choose a focused library or generate all component families.</p>
+          <p id="library-estimate" aria-live="polite">Estimated library time: available after a comparable completed run.</p>
+          <p id="module-summary">Foundations + component tokens. No components will be built.</p>
+          <p>Existing unchecked modules are preserved, not deleted.</p>
+        </div>
+
+        <div class="config-section" id="visual-style-section" hidden>
+          <h3>Visual style <span class="sample-tag">Pro</span></h3>
+          <p>Customize your component library. Fixed control sizes, circular shapes and foundation values are preserved.</p>
+          <label for="style-density">Spacing density</label>
+          <select id="style-density"><option value="compact">Compact</option><option value="comfortable" selected>Comfortable · default</option><option value="spacious">Spacious</option></select>
+          <label for="style-corners">Corner style</label>
+          <select id="style-corners"><option value="sharp">Sharp</option><option value="soft" selected>Soft · default</option><option value="rounded">Rounded</option></select>
+          <div class="style-options" role="group" aria-label="Compare corner styles">
+            <button type="button" data-corner="sharp" aria-pressed="false"><span class="corner-shape" style="border-radius:0"></span>Sharp</button>
+            <button type="button" data-corner="soft" aria-pressed="true"><span class="corner-shape" style="border-radius:8px"></span>Soft</button>
+            <button type="button" data-corner="rounded" aria-pressed="false"><span class="corner-shape" style="border-radius:12px"></span>Rounded</button>
+          </div>
+          <div class="style-preview-stage">
+            <span class="style-preview-label">COMPONENT PREVIEW</span>
+            <div id="style-sample">
+              <div><strong>Make it your workspace</strong><p>Give your team a place to collaborate.</p></div>
+              <div class="style-field"><span>Workspace name</span><div id="style-sample-input">Design team</div></div>
+              <div class="style-actions"><span id="style-sample-button">Create workspace <span aria-hidden="true">→</span></span></div>
+            </div>
+          </div>
+          <p id="style-description" aria-live="polite">Comfortable spacing · Soft corners</p>
+          <p class="style-preview-note">Illustration using the generator’s corner rules. Existing custom token values may differ.</p>
+          <p>Applied when you generate the library. Existing custom bindings and edited style-token values are preserved.</p>
+        </div>
+        <div class="config-section" id="pro-icons-section" hidden>
+          <div>
+            <h3>Component icons</h3>
+            <p>Select the Figma page containing the icon components Decision Studio should reuse.</p>
+          </div>
+          <label>
+            Icon library page
+            <select id="icon-page"><option value="">No local icon page found</option></select>
+          </label>
+        </div>
+
+        <button class="primary" id="generate-btn">Preview Free Foundation</button>
+
+        <div class="progress" id="progress">
+          <div class="progress-label" id="progress-label">Starting…</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-detail" id="progress-detail"></div>
+        </div>
+
+        <div class="result" id="result"></div>
+        <div class="error" id="error"></div>
+      </section>
+
+      <section class="panel creation-panel" id="panel-creating" aria-live="polite">
+        <div class="creation-card">
+          <div class="creation-orbit" aria-hidden="true"></div>
+          <div class="creation-copy">
+            <h2 id="creation-title">Creating your design system</h2>
+            <p id="creation-label">Preparing your Figma file…</p>
+          </div>
+          <div class="creation-percent" id="creation-percent">5%</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="creation-progress-fill"></div>
+          </div>
+          <div class="creation-steps" id="creation-steps">
+            <div class="creation-step active" data-creation-step="foundations">Foundations</div>
+            <div class="creation-step" data-creation-step="tokens">Tokens</div>
+            <div class="creation-step" data-creation-step="styles">Styles</div>
+            <div class="creation-step" data-creation-step="library">Library</div>
+          </div>
+          <div class="progress-detail" id="creation-detail">Existing variables and components will be updated safely.</div>
+          <div class="progress-detail" id="creation-timing" role="timer"></div>
+        </div>
+      </section>
+
+      <!-- Backlog: Figma-to-Design-System migration is retained but intentionally unavailable. -->
+      <section class="panel" id="panel-audit" aria-hidden="true">
+        <div class="migration-progress" aria-label="Color migration progress">
+          <div class="migration-progress-step active" data-migration-progress="1" data-step="1">Scan</div>
+          <div class="migration-progress-step" data-migration-progress="2" data-step="2">Colors</div>
+          <div class="migration-progress-step" data-migration-progress="3" data-step="3">Primitives</div>
+          <div class="migration-progress-step" data-migration-progress="4" data-step="4">Roles</div>
+          <div class="migration-progress-step" data-migration-progress="5" data-step="5">Review</div>
+          <div class="migration-progress-step" data-migration-progress="6" data-step="6">Done</div>
+        </div>
+        <div class="audit-intro">
+          <strong>Find and migrate hardcoded page colors</strong>
+          Scan visible and hidden layers for hardcoded solid fills and strokes. Similar colors are grouped as token candidates. This audit is read-only.
+        </div>
+        <button class="primary" id="scan-btn">Scan Current Page</button>
+        <div class="progress" id="audit-progress">
+          <div class="progress-label">Scanning page…</div>
+          <div class="progress-detail">Inspecting fills, strokes, and variable bindings.</div>
+        </div>
+        <div class="error" id="audit-error"></div>
+        <div class="audit-results" id="audit-results">
+          <div class="section-heading">
+            <h2 id="audit-title">Color findings</h2>
+            <button class="compact" id="rescan-btn">Rescan</button>
+          </div>
+          <div class="audit-summary" id="audit-summary"></div>
+          <div class="review-section">
+            <div id="primitive-groups-stage">
+            <div class="section-heading">
+              <h2>1. Choose primitive groups</h2>
+              <button class="compact" id="select-all-colors-btn">Select all colors</button>
+            </div>
+            <div class="impact-detail">Grouped colors are visually similar, not automatically merged.</div>
+            <div class="mapping-list" id="audit-colors"></div>
+            <button class="primary" id="review-migration-btn" disabled>Review Selected Groups</button>
+            </div>
+            <div class="migration-review" id="migration-review">
+              <div class="section-heading">
+                <h2>2. Review primitive migration</h2>
+                <button class="compact" id="cancel-migration-btn">Back</button>
+              </div>
+              <div class="impact-detail" id="migration-summary"></div>
+              <div id="migration-items"></div>
+              <button class="primary" id="apply-migration-btn">Apply Primitives & Continue</button>
+            </div>
+            <div class="result" id="migration-result"></div>
+            <div class="semantic-placeholder" id="semantic-placeholder">
+              <strong>3. Assign semantic roles</strong>
+              Select and migrate at least one primitive group above. Decision Studio will then suggest roles such as text/primary, border/default, or action/primary/default.
+            </div>
+            <div class="semantic-stage" id="semantic-stage">
+              <div class="section-heading">
+                <h2>3. Assign semantic roles</h2>
+                <span class="badge">Evidence-based suggestions</span>
+              </div>
+              <div class="impact-detail">Accept, change, or skip every suggestion. Only role-compatible layers will be upgraded.</div>
+              <div id="semantic-suggestions"></div>
+              <div class="wizard-actions">
+                <button class="secondary" id="back-to-colors-btn">Back</button>
+                <button class="primary" id="review-semantic-btn">Continue to Review</button>
+              </div>
+            </div>
+            <div class="semantic-stage" id="semantic-review">
+              <div class="section-heading">
+                <h2>4. Review semantic migration</h2>
+                <div>
+                  <button class="compact" id="fix-semantic-conflicts-btn" disabled>Fix all conflicts</button>
+                  <button class="compact" id="back-semantic-btn">Back</button>
+                </div>
+              </div>
+              <div class="impact-detail" id="semantic-review-summary"></div>
+              <div id="semantic-review-items"></div>
+              <button class="primary" id="apply-semantic-btn">Apply Semantic Migration</button>
+            </div>
+            <div class="result" id="semantic-result"></div>
+            <div class="wizard-actions" id="migration-finish-actions">
+              <button class="secondary" id="finish-migration-btn">Back to Workflows</button>
+              <button class="primary" id="final-rescan-btn">Rescan Page</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-review" aria-labelledby="review-title">
+        <div class="review-section">
+          <h2 id="review-title" tabindex="-1">Review changes</h2>
+          <p id="review-intro">Review the scope and any issues below. Changes are applied when you choose Generate in Figma.</p>
+        </div>
+        <div class="review-section">
+          <h2>What will change</h2>
+          <div class="error" id="review-warning" role="alert"></div>
+          <div class="impact-list" id="impact-list"></div>
+        </div>
+        <div class="review-section">
+          <div class="section-heading">
+            <h2>Contrast checks <span class="badge">4.5:1 target</span></h2>
+            <button class="compact" id="fix-all-btn">Fix all failures</button>
+          </div>
+          <div class="contrast-list" id="contrast-list"></div>
+        </div>
+        <div class="review-section">
+          <h2>Primitive palettes</h2>
+          <div id="palette-list"></div>
+        </div>
+        <div class="review-section">
+          <h2>Semantic mappings</h2>
+          <label for="mapping-search">Filter semantic tokens</label>
+          <input type="search" id="mapping-search" />
+          <div class="mapping-list" id="mapping-list"></div>
+        </div>
+        <div id="review-icon-status" role="status" hidden></div>
+        <button id="retry-icon-preview" class="secondary" type="button" hidden>Retry icon check</button>
+        <div class="review-actions">
+          <button class="secondary" id="back-btn">Back to setup</button>
+          <button class="primary" id="apply-btn" aria-describedby="review-intro">Generate in Figma</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-help">
+        <div class="help-hero">
+          <h2>How can we help?</h2>
+          <p class="impact-detail">Learn the workflow and solve common setup or generation issues.</p>
+        </div>
+
+        <nav class="help-nav-grid" aria-label="Help topics">
+          <button class="help-nav-card" data-help-target="help-start"><strong>Start here</strong><span>Create your first foundation safely.</span></button>
+          <button class="help-nav-card" data-help-target="help-generation"><strong>Generation guide</strong><span>Understand modes and Pro modules.</span></button>
+          <button class="help-nav-card" data-help-target="help-troubleshooting"><strong>Troubleshooting</strong><span>Resolve common setup issues.</span></button>
+        </nav>
+
+        <div class="review-section help-section" id="help-start">
+          <h2>Start here</h2>
+          <div class="help-steps">
+            <div class="help-step"><div><strong>Choose foundations</strong><span>Add three brand colors and select fonts available in this Figma file.</span></div></div>
+            <div class="help-step"><div><strong>Preview safely</strong><span>Review palettes, semantic mappings, and contrast before anything is written.</span></div></div>
+            <div class="help-step"><div><strong>Review the scope</strong><span>Confirm what will be created or updated. Existing unrelated assets remain untouched.</span></div></div>
+            <div class="help-step"><div><strong>Apply to Figma</strong><span>Generate the approved system, then use the connected variables and styles in your designs.</span></div></div>
+          </div>
+        </div>
+
+        <div class="review-section help-section" id="help-generation">
+          <h2>Generation guide</h2>
+          <div class="help-callout"><strong>Free foundation</strong><p>Creates primitive colors, Light-mode semantic mappings, typography, radius, opacity, and connected styles.</p></div>
+          <div class="help-callout"><strong>Pro system</strong><p>Adds Dark mode, component tokens, optional component-library generation, icon reuse, and library QA.</p></div>
+          <details class="help-details"><summary>Create or update foundations</summary><p>Uses the colors and fonts shown in the plugin. Choose this when starting fresh or intentionally updating the foundation.</p></details>
+          <details class="help-details"><summary>Use current Figma foundations</summary><p>Preserves existing foundation variables and styles as the source of truth. Use it when foundations already exist and you only want Pro component outputs.</p></details>
+          <details class="help-details"><summary>Component tokens vs component library</summary><p>Component tokens define reusable decisions for controls. The component library also creates connected Figma components and takes longer.</p></details>
+        </div>
+
+        <div class="review-section help-section" id="help-troubleshooting">
+          <h2>Troubleshooting</h2>
+          <details class="help-details"><summary>Current foundations cannot be reused</summary><p>Select Create or update foundations first. After they exist, a later Pro run can safely reuse them.</p></details>
+          <details class="help-details"><summary>Component generation is taking longer</summary><p>Large icon pages and component libraries can take several minutes. Keep the plugin open; the progress screen shows elapsed and estimated time.</p></details>
+          <details class="help-details"><summary>Icons are missing from components</summary><p>Select the Figma page containing icon components before generating the component library. The page name and detected icon count appear in the dropdown.</p></details>
+          <details class="help-details"><summary>A font is unavailable</summary><p>Choose a font listed by Figma. Install or enable the font, reopen the plugin, and select it again.</p></details>
+          <details class="help-details"><summary>License activation failed</summary><p>Confirm the complete key from the Lemon Squeezy receipt, check your connection, and make sure the license has an available device activation.</p></details>
+          <details class="help-details"><summary>What happens when I run it again?</summary><p>Decision Studio reconciles generated assets by name and ownership. It updates managed items instead of intentionally duplicating them and preserves unrelated assets.</p></details>
+        </div>
+
+        <div class="review-section help-section" id="help-support">
+          <h2>Still need help?</h2>
+          <p class="impact-detail">Decision Studio 1.0 · Include the error message and what you were generating when reporting an issue.</p>
+          <div class="support-actions">
+            <button class="secondary" data-support-url="https://decision-studio.ecision.workers.dev">Visit website</button>
+            <button class="secondary" data-support-url="https://www.figma.com/community/plugin/1666003879613153494">Figma Community</button>
+          </div>
+          <p class="impact-detail">Support: info.decisionstudio@gmail.com</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-plans">
+        <div class="review-section">
+          <div class="section-heading">
+            <div>
+              <h2>Plans</h2>
+              <div class="impact-detail">Current plan: <strong id="current-plan-label">Free</strong></div>
+            </div>
+            <span class="badge" id="plan-status-badge">Free plan</span>
+          </div>
+          <article class="plan-card featured" id="pro-active-summary" hidden>
+            <div>
+              <span class="badge">License active</span>
+              <h3 style="margin-top: 10px;">Decision Studio Pro is ready</h3>
+              <p>You own the complete Design System Generator. Your Pro access will be restored automatically whenever you open this plugin.</p>
+            </div>
+            <ul class="feature-list">
+              <li>Complete Light and Dark foundations</li>
+              <li>Component tokens and accessible component library</li>
+              <li>Permanent access with a one-time purchase</li>
+            </ul>
+            <div class="impact-detail" id="license-device-usage">Activated on this device.</div>
+            <button class="primary" id="active-pro-generator-btn">Open Pro Generator</button>
+          </article>
+          <button class="secondary" id="deactivate-license-btn" hidden>Deactivate Pro on this device</button>
+          <div class="impact-detail" id="license-management-status" role="status" aria-live="polite"></div>
+          <div class="impact-detail">Pro is a permanent $5 one-time purchase. One license supports up to two activated devices.</div>
+        </div>
+        <div class="review-section">
+          <h2>Your local activity</h2>
+          <div class="usage-grid" id="usage-grid"></div>
+          <div class="impact-detail">Stored only in this Figma installation. No analytics are sent to a server.</div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const tabs = document.querySelectorAll('.tab');
+      const panels = document.querySelectorAll('.panel');
+      const primaryPicker = document.getElementById('primary-picker');
+      const primaryHex = document.getElementById('primary-hex');
+      const secondaryPicker = document.getElementById('secondary-picker');
+      const secondaryHex = document.getElementById('secondary-hex');
+      const tertiaryPicker = document.getElementById('tertiary-picker');
+      const tertiaryHex = document.getElementById('tertiary-hex');
+      const displayFont = document.getElementById('display-font');
+      const bodyFont = document.getElementById('body-font');
+      const monoFont = document.getElementById('mono-font');
+      const iconPage = document.getElementById('icon-page');
+      const generateBtn = document.getElementById('generate-btn');
+      const generationOptions = document.getElementById('generation-options');
+      const foundationMode = document.getElementById('foundation-mode');
+      const foundationToast = document.getElementById('foundation-toast');
+      const foundationToastMessage = document.getElementById('foundation-toast-message');
+      const foundationToastSetup = document.getElementById('foundation-toast-setup');
+      const foundationToastDismiss = document.getElementById('foundation-toast-dismiss');
+      function dismissFoundationToast() {
+        const focused = foundationToast.contains(document.activeElement);
+        foundationToast.hidden = true;
+        if (focused) foundationMode.focus();
+      }
+      foundationToastDismiss.addEventListener('click', () => {
+        foundationMode.value = 'update';
+        foundationMode.dispatchEvent(new Event('change'));
+        foundationMode.focus();
+      });
+      foundationToast.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') dismissFoundationToast();
+      });
+      foundationToastSetup.addEventListener('click', () => {
+        foundationMode.value = 'update';
+        foundationMode.dispatchEvent(new Event('change'));
+        foundationMode.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        foundationMode.focus();
+      });
+      const foundationNote = document.getElementById('foundation-note');
+      let foundationChoiceTouched = false;
+      const moduleTokens = document.getElementById('module-tokens');
+      const moduleLibrary = document.getElementById('module-library');
+      const projectType = document.getElementById('project-type');
+      let componentLibraryChoiceTouched = false;
+      moduleLibrary.addEventListener('change', () => { componentLibraryChoiceTouched = true; });
+      const libraryEstimateLabel = document.getElementById('library-estimate');
+      const creationTiming = document.getElementById('creation-timing');
+      let libraryEstimate = null;
+      let deactivationConfirmPending = false;
+      let deactivationConfirmTimer = null;
+      let creationTimer = null;
+      let generationStartedAt = 0;
+      let libraryStartedAt = 0;
+
+      function durationLabel(milliseconds) {
+        const seconds = Math.max(1, Math.ceil(milliseconds / 1000));
+        return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+      }
+      function stopCreationTimer() {
+        if (creationTimer !== null) clearInterval(creationTimer);
+        creationTimer = null;
+      }
+      function renderCreationTiming() {
+        const now = Date.now();
+        let label = `Elapsed: ${durationLabel(now - generationStartedAt)}`;
+        if (libraryStartedAt) {
+          const elapsed = now - libraryStartedAt;
+          label += ` · Library: ${durationLabel(elapsed)}`;
+          if (libraryEstimate) {
+            label += elapsed >= libraryEstimate.upperMs
+              ? ' · Longer than the previous estimate; generation is still pending.'
+              : ` · Approx. library time remaining: ${durationLabel(Math.max(0, libraryEstimate.lowerMs - elapsed))}–${durationLabel(libraryEstimate.upperMs - elapsed)}`;
+          }
+        }
+        creationTiming.textContent = label;
+      }
+      const moduleSummary = document.getElementById('module-summary');
+      const generatorTitle = document.getElementById('generator-title');
+      const purchaseBackBtn = document.getElementById('purchase-back-btn');
+      const licenseKeyInput = document.getElementById('license-key');
+      const activateLicenseBtn = document.getElementById('activate-license-btn');
+      const deactivateLicenseBtn = document.getElementById('deactivate-license-btn');
+      const licenseStatus = document.getElementById('license-status');
+      const licenseManagementStatus = document.getElementById('license-management-status');
+      const progress = document.getElementById('progress');
+      const progressLabel = document.getElementById('progress-label');
+      const progressFill = document.getElementById('progress-fill');
+      const progressDetail = document.getElementById('progress-detail');
+      const appShell = document.querySelector('.app');
+      const creationTitle = document.getElementById('creation-title');
+      const creationLabel = document.getElementById('creation-label');
+      const creationPercent = document.getElementById('creation-percent');
+      const creationProgressFill = document.getElementById('creation-progress-fill');
+      const creationDetail = document.getElementById('creation-detail');
+      const creationSteps = document.querySelectorAll('[data-creation-step]');
+      const result = document.getElementById('result');
+      const errorBox = document.getElementById('error');
+      const reviewTab = document.getElementById('review-tab');
+      const paletteList = document.getElementById('palette-list');
+      const impactList = document.getElementById('impact-list');
+      const contrastList = document.getElementById('contrast-list');
+      const mappingList = document.getElementById('mapping-list');
+      const mappingSearch = document.getElementById('mapping-search');
+      const backBtn = document.getElementById('back-btn');
+      const applyBtn = document.getElementById('apply-btn');
+      const fixAllBtn = document.getElementById('fix-all-btn');
+      const reviewWarning = document.getElementById('review-warning');
+      const scanBtn = document.getElementById('scan-btn');
+      const rescanBtn = document.getElementById('rescan-btn');
+      const auditProgress = document.getElementById('audit-progress');
+      const auditError = document.getElementById('audit-error');
+      const auditResults = document.getElementById('audit-results');
+      const auditTitle = document.getElementById('audit-title');
+      const auditSummary = document.getElementById('audit-summary');
+      const auditColors = document.getElementById('audit-colors');
+      const reviewMigrationBtn = document.getElementById('review-migration-btn');
+      const migrationReview = document.getElementById('migration-review');
+      const migrationSummary = document.getElementById('migration-summary');
+      const migrationItems = document.getElementById('migration-items');
+      const cancelMigrationBtn = document.getElementById('cancel-migration-btn');
+      const applyMigrationBtn = document.getElementById('apply-migration-btn');
+      const migrationResult = document.getElementById('migration-result');
+      const semanticStage = document.getElementById('semantic-stage');
+      const semanticPlaceholder = document.getElementById('semantic-placeholder');
+      const semanticSuggestions = document.getElementById('semantic-suggestions');
+      const reviewSemanticBtn = document.getElementById('review-semantic-btn');
+      const semanticReview = document.getElementById('semantic-review');
+      const semanticReviewSummary = document.getElementById('semantic-review-summary');
+      const semanticReviewItems = document.getElementById('semantic-review-items');
+      const backSemanticBtn = document.getElementById('back-semantic-btn');
+      const applySemanticBtn = document.getElementById('apply-semantic-btn');
+      const fixSemanticConflictsBtn = document.getElementById('fix-semantic-conflicts-btn');
+      const semanticResult = document.getElementById('semantic-result');
+      const selectAllColorsBtn = document.getElementById('select-all-colors-btn');
+      const auditIntro = document.querySelector('#panel-audit .audit-intro');
+      const primitiveGroupsStage = document.getElementById('primitive-groups-stage');
+      const migrationProgressSteps = document.querySelectorAll('[data-migration-progress]');
+      const migrationFinishActions = document.getElementById('migration-finish-actions');
+      const finishMigrationBtn = document.getElementById('finish-migration-btn');
+      const finalRescanBtn = document.getElementById('final-rescan-btn');
+      const backToColorsBtn = document.getElementById('back-to-colors-btn');
+      const helpBtn = document.getElementById('help-btn');
+      const plansBtn = document.getElementById('plans-btn');
+      const currentPlanLabel = document.getElementById('current-plan-label');
+      const planStatusBadge = document.getElementById('plan-status-badge');
+      const proActiveSummary = document.getElementById('pro-active-summary');
+      const licenseDeviceUsage = document.getElementById('license-device-usage');
+      const activeProGeneratorBtn = document.getElementById('active-pro-generator-btn');
+      const proTypographySection = document.getElementById('pro-typography-section');
+      const proIconsSection = document.getElementById('pro-icons-section');
+      const usageGrid = document.getElementById('usage-grid');
+      const workflowToolbar = document.getElementById('workflow-toolbar');
+      const tabsContainer = document.getElementById('tabs');
+      const backToWorkflowsBtn = document.getElementById('back-to-workflows-btn');
+      const chooseGeneratorBtn = document.getElementById('choose-generator-btn');
+      const chooseMigrationBtn = document.getElementById('choose-migration-btn');
+      const workflowSteps = document.querySelectorAll('[data-workflow-step]');
+
+      let currentPreview = null;
+      let previewRequestId = 0;
+      let currentColors = null;
+      let currentFonts = { display: 'Inter', body: 'Inter', mono: 'Roboto Mono' };
+      let currentIconPageId = '';
+      let semanticOverrides = {};
+      let currentAudit = null;
+      let migrationPreviewItems = [];
+      let appliedAuditProposals = [];
+      let semanticSuggestionData = [];
+      let semanticPreviewItems = [];
+      let workflowStep = 1;
+      let workflowApplied = false;
+      let entitlementPlan = 'free';
+      let currentGeneratorTier = 'free';
+      let productStateInitialized = false;
+
+      function showMigrationStage(stage) {
+        migrationProgressSteps.forEach((item) => {
+          const number = Number(item.dataset.migrationProgress);
+          item.classList.toggle('active', number === stage);
+          item.classList.toggle('complete', number < stage);
+        });
+        auditIntro.style.display = stage === 1 ? '' : 'none';
+        scanBtn.style.display = stage === 1 ? '' : 'none';
+        if (stage !== 1) {
+          auditProgress.classList.remove('visible');
+          auditError.classList.remove('visible');
+        }
+        auditResults.classList.toggle('visible', stage >= 2 && Boolean(currentAudit));
+        primitiveGroupsStage.style.display = stage === 2 ? '' : 'none';
+        migrationReview.classList.toggle('visible', stage === 3);
+        migrationResult.classList.toggle('visible', stage === 4 && Boolean(migrationResult.innerHTML));
+        semanticPlaceholder.style.display = stage === 4 && !semanticSuggestionData.length ? 'block' : 'none';
+        semanticStage.classList.toggle('visible', stage === 4 && semanticSuggestionData.length > 0);
+        semanticReview.classList.toggle('visible', stage === 5);
+        semanticResult.classList.toggle('visible', stage === 6);
+        migrationFinishActions.style.display = stage === 6 ? 'grid' : 'none';
+      }
+
+      function updateWorkflow() {
+        workflowSteps.forEach((step) => {
+          const number = Number(step.dataset.workflowStep);
+          const available = number === 1 || (number === 2 && currentPreview) || (number === 3 && currentPreview);
+          step.disabled = !available;
+          step.classList.toggle('active', number === workflowStep);
+          step.classList.toggle('complete', number < workflowStep || (number === 3 && workflowApplied));
+          const dot = step.querySelector('.workflow-dot');
+          dot.textContent = number < workflowStep || (number === 3 && workflowApplied) ? '✓' : String(number);
+          if (number === workflowStep) step.setAttribute('aria-current', 'step');
+          else step.removeAttribute('aria-current');
+        });
+      }
+
+      function updateCreationProgress(percent, label, detail) {
+        const safePercent = Math.max(0, Math.min(100, Number(percent) || 0));
+        creationPercent.textContent = `${safePercent}%`;
+        creationProgressFill.style.width = `${safePercent}%`;
+        creationLabel.textContent = label || 'Creating your design system…';
+        creationDetail.textContent = detail || 'Existing variables and components will be updated safely.';
+        const activeIndex = safePercent >= 96 ? 3 : safePercent >= 50 ? 2 : safePercent >= 15 ? 1 : 0;
+        creationSteps.forEach((step, index) => {
+          step.classList.toggle('active', index === activeIndex && safePercent < 100);
+          step.classList.toggle('complete', index < activeIndex || safePercent === 100);
+        });
+      }
+
+      function setCreationMode(mode) {
+        dismissFoundationToast();
+        stopCreationTimer();
+        generationStartedAt = Date.now();
+        libraryStartedAt = 0;
+        renderCreationTiming();
+        creationTimer = setInterval(renderCreationTiming, 1000);
+        const previewing = mode === 'preview';
+        creationTitle.textContent = previewing ? 'Preparing your design system preview' : 'Creating your design system';
+        const labels = previewing
+          ? ['Palettes', 'Mappings', 'Contrast', 'Review']
+          : ['Foundations', 'Tokens', 'Styles', selectedModules().componentLibrary ? 'Library' : 'Finish'];
+        creationSteps.forEach((step, index) => { step.textContent = labels[index]; });
+      }
+
+      function activateTab(name) {
+        tabs.forEach((item) => item.classList.toggle('active', item.dataset.tab === name));
+        panels.forEach((panel) => panel.classList.toggle('active', panel.id === `panel-${name}`));
+        backToWorkflowsBtn.style.visibility = name === 'help' || name === 'plans' ? 'visible' : 'hidden';
+        if (name === 'review') {
+          workflowStep = 2;
+          document.getElementById('review-title').focus();
+        }
+        if (name === 'generate' && workflowStep !== 3) workflowStep = 1;
+        updateWorkflow();
+      }
+
+      function openWorkflow(name) {
+        workflowToolbar.classList.add('visible');
+        tabsContainer.classList.toggle('hidden', name !== 'generator');
+        tabs.forEach((tab) => {
+          tab.style.display = tab.dataset.workflow === name ? '' : 'none';
+        });
+        if (name === 'generator') {
+          activateTab('generate');
+        } else {
+          activateTab('audit');
+          showMigrationStage(1);
+        }
+      }
+
+      function openWorkflowChooser() {
+        openWorkflow('generator');
+      }
+
+      function openPlanChooser() {
+        setGeneratorTier('free');
+        openWorkflow('generator');
+      }
+      purchaseBackBtn.addEventListener('click', openWorkflowChooser);
+      document.getElementById('checkout-btn').addEventListener('click', () => {
+        parent.postMessage({ pluginMessage: { type: 'open-pro-checkout' } }, '*');
+      });
+      activateLicenseBtn.addEventListener('click', () => {
+        const licenseKey = licenseKeyInput.value.trim();
+        if (licenseKey.length < 12) { licenseStatus.textContent = 'Paste the license key from your receipt.'; return; }
+        activateLicenseBtn.disabled = true; activateLicenseBtn.textContent = 'Activating…'; licenseStatus.textContent = 'Checking your license securely…';
+        parent.postMessage({pluginMessage:{type:'activate-license',licenseKey}}, '*');
+      });
+      licenseKeyInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !activateLicenseBtn.disabled) activateLicenseBtn.click();
+      });
+      deactivateLicenseBtn.addEventListener('click', () => {
+        if (!deactivationConfirmPending) {
+          deactivationConfirmPending = true;
+          deactivateLicenseBtn.textContent = 'Confirm deactivation';
+          licenseManagementStatus.textContent = 'This will free this device activation. Your design system will not be changed.';
+          if (deactivationConfirmTimer) clearTimeout(deactivationConfirmTimer);
+          deactivationConfirmTimer = setTimeout(() => {
+            deactivationConfirmPending = false;
+            deactivateLicenseBtn.textContent = 'Deactivate Pro on this device';
+            licenseManagementStatus.textContent = '';
+          }, 8000);
+          return;
+        }
+        deactivationConfirmPending = false;
+        if (deactivationConfirmTimer) clearTimeout(deactivationConfirmTimer);
+        deactivateLicenseBtn.disabled = true; deactivateLicenseBtn.textContent = 'Deactivating…';
+        parent.postMessage({pluginMessage:{type:'deactivate-license'}}, '*');
+      });
+      activeProGeneratorBtn.addEventListener('click', () => {
+        setGeneratorTier('pro');
+        openWorkflow('generator');
+      });
+
+      helpBtn.addEventListener('click', () => {
+        workflowToolbar.classList.add('visible');
+        tabsContainer.classList.add('hidden');
+        activateTab('help');
+      });
+
+      document.querySelectorAll('[data-help-target]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const target = document.getElementById(button.dataset.helpTarget);
+          target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.querySelectorAll('[data-support-url]').forEach((button) => {
+        button.addEventListener('click', () => {
+          parent.postMessage({ pluginMessage: { type: 'open-support-link', url: button.dataset.supportUrl } }, '*');
+        });
+      });
+
+      plansBtn.addEventListener('click', () => {
+        if (entitlementPlan !== 'pro') {
+          workflowToolbar.classList.remove('visible');
+          activateTab('purchase');
+          return;
+        }
+        workflowToolbar.classList.add('visible');
+        tabsContainer.classList.add('hidden');
+        activateTab('plans');
+        parent.postMessage({ pluginMessage: { type: 'request-product-state' } }, '*');
+      });
+
+      chooseGeneratorBtn?.addEventListener('click', () => openWorkflow('generator'));
+      chooseMigrationBtn?.addEventListener('click', () => openWorkflow('migration'));
+      backToWorkflowsBtn.addEventListener('click', openWorkflowChooser);
+      finishMigrationBtn.addEventListener('click', openWorkflowChooser);
+      backToColorsBtn.addEventListener('click', () => showMigrationStage(2));
+      finalRescanBtn.addEventListener('click', () => {
+        showMigrationStage(1);
+        scanCurrentPage();
+      });
+
+      workflowSteps.forEach((step) => {
+        step.addEventListener('click', () => {
+          const number = Number(step.dataset.workflowStep);
+          if (number === 1) activateTab('generate');
+          if (number === 2 && currentPreview) activateTab('review');
+          if (number === 3 && currentPreview) {
+            activateTab('review');
+            workflowStep = 3;
+            applyBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            updateWorkflow();
+          }
+        });
+      });
+
+      function normalizeHex(value) {
+        const cleaned = value.trim().replace(/[^#0-9a-fA-F]/g, '');
+        if (/^#[0-9a-fA-F]{6}$/.test(cleaned)) return cleaned.toUpperCase();
+        if (/^[0-9a-fA-F]{6}$/.test(cleaned)) return `#${cleaned.toUpperCase()}`;
+        return null;
+      }
+
+      function bindColor(picker, textInput) {
+        picker.addEventListener('input', () => {
+          textInput.value = picker.value.toUpperCase();
+        });
+        textInput.addEventListener('change', () => {
+          const hex = normalizeHex(textInput.value);
+          if (hex) {
+            textInput.value = hex;
+            picker.value = hex;
+          }
+        });
+      }
+
+      bindColor(primaryPicker, primaryHex);
+      bindColor(secondaryPicker, secondaryHex);
+      bindColor(tertiaryPicker, tertiaryHex);
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activateTab(tab.dataset.tab);
+        });
+      });
+
+      let pendingSettings;
+      let reviewedSettings;
+      function requestPreview() {
+        reviewedSettings = null;
+        applyBtn.disabled = true;
+        pendingSettings = JSON.parse(JSON.stringify({
+          tierOverride: currentGeneratorTier === 'free' ? 'free' : undefined,
+          foundationMode: currentGeneratorTier === 'pro' ? foundationMode.value : 'update',
+          generationModules: selectedModules(),
+          visualStyle: selectedVisualStyle(),
+          ...currentColors,
+          fonts: currentFonts,
+          semanticOverrides,
+          iconPageId: currentIconPageId,
+        }));
+        parent.postMessage({ pluginMessage: {
+          ...pendingSettings, type: 'preview', previewRequestId: ++previewRequestId,
+        } }, '*');
+      }
+
+      function renderComponentLibraryScope() {
+        const scope = currentPreview?.componentLibraryScope;
+        if (!scope) return;
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = `${scope.projectType} · ${scope.families.length} requested component families`;
+        const note = document.createElement('p');
+        note.textContent = 'Each preset has its own page. Existing libraries stay in your file.';
+        const list = document.createElement('ul');
+        for (const name of scope.families) {
+          const item = document.createElement('li');
+          item.textContent = name;
+          list.appendChild(item);
+        }
+        details.append(summary, note, list);
+        impactList.appendChild(details);
+      }
+
+      function componentScopeResult(qa) {
+        if (!qa?.requestedComponentFamilies) return '';
+        const count = qa.requestedComponentFamilies.length;
+        const retained = qa.retainedComponentFamilies.length;
+        return `<li>${count} families requested${retained ? ` · ${retained} existing families outside the preset kept` : ''}</li>`;
+      }
+
+      function renderPreview() {
+        if (!currentPreview) return;
+        if (currentPreview.foundationReuse) {
+          paletteList.textContent = 'Current Figma foundations — no new palette will be generated.';
+          impactList.textContent = currentPreview.foundationReuse.message + ' Selected output: ' + moduleSummary.textContent;
+          renderComponentLibraryScope();
+          mappingList.innerHTML = currentPreview.mappings.map((mapping) => `<div class="mapping-row"><strong>${mapping.name}</strong><span>Light ${mapping.lightHex} · Dark ${mapping.darkHex}</span></div>`).join('');
+          contrastList.innerHTML = currentPreview.contrast.map((check) => `<div class="contrast-row"><strong>${check.label}</strong><div>Light ${check.lightRatio}:1 · Dark ${check.darkRatio}:1 · ${check.lightPass && check.darkPass ? 'Pass' : 'Review in Figma'}</div></div>`).join('');
+          fixAllBtn.disabled = true;
+          mappingSearch.disabled = true;
+          reviewWarning.textContent = 'Read-only foundations: manual edits are preserved. To change them here, go back and explicitly select Create / update foundations. These are basic color checks, not complete library QA.';
+          reviewWarning.classList.add('visible');
+          return;
+        }
+        mappingSearch.disabled = false;
+
+        paletteList.innerHTML = currentPreview.palettes
+          .map(
+            (palette) => `
+              <div class="palette">
+                <span class="palette-name">${palette.name}</span>
+                ${palette.base ? `<div><span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${palette.base.hex}"></span> Brand ${palette.base.hex} · Closest lightness: ${palette.base.nearestStep}</div>` : ''}
+                <div class="swatch-row">
+                  ${palette.colors
+                    .map(
+                      (color) =>
+                        `<div class="swatch" style="background:${color.hex}" title="${palette.name}/${color.step} · ${color.hex}"></div>`,
+                    )
+                    .join('')}
+                </div>
+              </div>`,
+          )
+          .join('');
+
+        const visibleCollections = currentGeneratorTier === 'pro'
+          ? currentPreview.collections
+          : currentPreview.collections.filter((collection) => !collection.name.includes('Component Tokens'));
+        impactList.innerHTML = visibleCollections
+          .map(
+            (collection) => `
+              <div class="impact-row">
+                <span class="impact-copy">
+                  <strong>${collection.name}</strong>
+                  <span class="impact-detail">
+                    ${collection.added} added · ${collection.updated} updated ·
+                    ${collection.unchanged} unchanged · ${collection.retained} retained
+                    ${collection.conflicts ? ` · ${collection.conflicts} conflict${collection.conflicts === 1 ? '' : 's'}` : ''}
+                  </span>
+                </span>
+                <span class="status ${collection.action.toLowerCase()}">${collection.action}</span>
+              </div>`,
+          )
+          .join('') + `
+            <div class="impact-row">
+              <span class="impact-copy"><strong>Generation scope</strong><span class="impact-detail">${currentGeneratorTier === 'pro' ? moduleSummary.textContent : 'Free foundations · Light-mode mapped colors. No component library or templates.'}</span></span>
+            </div>
+            <div class="impact-row">
+              <span class="impact-copy">
+                <strong>Typography pairing</strong>
+                <span class="impact-detail">
+                  Display: ${currentFonts.display} · Body: ${currentFonts.body} · Mono: ${currentFonts.mono}
+                </span>
+              </span>
+              <span class="status reuse">Ready</span>
+            </div>`;
+        renderComponentLibraryScope();
+
+        const conflictCount = visibleCollections.reduce(
+          (total, collection) => total + collection.conflicts,
+          0,
+        );
+        if (conflictCount) {
+          reviewWarning.textContent = `${conflictCount} variable type conflict${conflictCount === 1 ? '' : 's'} must be resolved before generation. Existing variables will not be deleted.`;
+          reviewWarning.classList.add('visible');
+          applyBtn.disabled = true;
+        } else {
+          reviewWarning.classList.remove('visible');
+        }
+
+        contrastList.innerHTML = currentPreview.contrast
+          .map((check) => {
+            const passes = currentGeneratorTier === 'pro'
+              ? check.lightPass && check.darkPass
+              : check.lightPass;
+            return `
+              <div class="contrast-row">
+                <div class="contrast-head">
+                  <strong>${check.label}</strong>
+                  <span class="status ${passes ? 'pass' : 'fail'}">${passes ? 'Pass' : 'Needs review'}</span>
+                </div>
+                <div class="contrast-values">
+                  Light ${check.lightRatio}:1 · ${check.lightPass ? 'Pass' : 'Needs review'}
+                  ${currentGeneratorTier === 'pro' ? ` · Dark ${check.darkRatio}:1 · ${check.darkPass ? 'Pass' : 'Needs review'}` : ''}
+                </div>
+                <div class="contrast-actions">
+                  ${passes ? '' : `<button class="compact" data-auto-fix="${check.foreground}">Fix automatically</button>`}
+                  <button class="token-link" data-edit-token="${check.foreground}">Edit foreground · ${check.foreground}</button>
+                  <button class="token-link" data-edit-token="${check.background}">Edit background · ${check.background}</button>
+                </div>
+              </div>`;
+          })
+          .join('');
+
+        contrastList.querySelectorAll('[data-edit-token]').forEach((button) => {
+          button.addEventListener('click', () => focusMapping(button.dataset.editToken));
+        });
+        contrastList.querySelectorAll('[data-auto-fix]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const check = currentPreview.contrast.find(
+              (item) => item.foreground === button.dataset.autoFix,
+            );
+            if (check) autoFixChecks([check]);
+          });
+        });
+        fixAllBtn.disabled = !currentPreview.contrast.some(
+          (check) => !check.lightPass || (currentGeneratorTier === 'pro' && !check.darkPass),
+        );
+
+        renderMappings();
+      }
+
+      function contrastRatio(foreground, background) {
+        const luminance = (hex) => {
+          const channels = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
+          const linear = channels.map((channel) =>
+            channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+          );
+          return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+        };
+        const first = luminance(foreground);
+        const second = luminance(background);
+        return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+      }
+
+      function primitiveHexMap() {
+        const values = new Map();
+        currentPreview.palettes.forEach((palette) => {
+          palette.colors.forEach((color) => values.set(`${palette.name}/${color.step}`, color.hex));
+        });
+        values.set('white', '#FFFFFF');
+        values.set('black', '#000000');
+        return values;
+      }
+
+      function nearestAccessiblePrimitive(currentRef, backgroundHex) {
+        const values = primitiveHexMap();
+        const [family, rawStep] = currentRef.split('/');
+        const currentStep = Number(rawStep);
+        const candidates = [...values.entries()]
+          .filter(([, hex]) => contrastRatio(hex, backgroundHex) >= 4.5)
+          .map(([name, hex]) => {
+            const [candidateFamily, candidateRawStep] = name.split('/');
+            const candidateStep = Number(candidateRawStep);
+            const sameFamily = candidateFamily === family && Number.isFinite(candidateStep);
+            return {
+              name,
+              ratio: contrastRatio(hex, backgroundHex),
+              familyPenalty: sameFamily ? 0 : 1,
+              stepDistance:
+                sameFamily && Number.isFinite(currentStep)
+                  ? Math.abs(candidateStep - currentStep)
+                  : Number.POSITIVE_INFINITY,
+            };
+          })
+          .sort(
+            (a, b) =>
+              a.familyPenalty - b.familyPenalty ||
+              a.stepDistance - b.stepDistance ||
+              a.ratio - b.ratio,
+          );
+        return candidates[0]?.name ?? currentRef;
+      }
+
+      function autoFixChecks(checks) {
+        const mappings = new Map(currentPreview.mappings.map((mapping) => [mapping.name, mapping]));
+        checks.forEach((check) => {
+          const foreground = mappings.get(check.foreground);
+          const background = mappings.get(check.background);
+          if (!foreground || !background) return;
+          const next = { light: foreground.light, dark: foreground.dark };
+          if (!check.lightPass) {
+            next.light = nearestAccessiblePrimitive(next.light, background.lightHex);
+          }
+          if (currentGeneratorTier === 'pro' && !check.darkPass) {
+            next.dark = nearestAccessiblePrimitive(next.dark, background.darkHex);
+          }
+          semanticOverrides[foreground.name] = next;
+        });
+        applyBtn.disabled = true;
+        fixAllBtn.disabled = true;
+        requestPreview();
+      }
+
+      fixAllBtn.addEventListener('click', () => {
+        autoFixChecks(
+          currentPreview.contrast.filter((check) => !check.lightPass || (currentGeneratorTier === 'pro' && !check.darkPass)),
+        );
+      });
+
+      function focusMapping(token) {
+        mappingSearch.value = token;
+        renderMappings();
+        const row = [...mappingList.querySelectorAll('.mapping-row')].find(
+          (item) => item.dataset.token === token,
+        );
+        if (!row) return;
+        row.classList.add('highlight');
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => row.classList.remove('highlight'), 1800);
+      }
+
+      function renderMappings() {
+        if (!currentPreview) return;
+        if (currentPreview.foundationReuse) return;
+        const query = mappingSearch.value.trim().toLowerCase();
+        const options = currentPreview.primitiveOptions;
+        mappingList.innerHTML = currentPreview.mappings
+          .filter((mapping) => !query || `${mapping.name} ${mapping.category}`.toLowerCase().includes(query))
+          .map((mapping) => {
+            const optionMarkup = (selected) => options
+              .map((name) => `<option value="${name}" ${name === selected ? 'selected' : ''}>${name}</option>`)
+              .join('');
+            return `
+              <div class="mapping-row" data-token="${mapping.name}">
+                <strong>${mapping.name}</strong>
+                <div class="mapping-controls">
+                  <span>Light</span>
+                  <select data-mode="light">${optionMarkup(mapping.light)}</select>
+                  ${currentGeneratorTier === 'pro' ? `<span>Dark</span><select data-mode="dark">${optionMarkup(mapping.dark)}</select>` : ''}
+                </div>
+              </div>`;
+          })
+          .join('');
+
+        mappingList.querySelectorAll('select').forEach((select) => {
+          select.addEventListener('change', () => {
+            const row = select.closest('.mapping-row');
+            const token = row.dataset.token;
+            const light = row.querySelector('[data-mode="light"]').value;
+            const dark = row.querySelector('[data-mode="dark"]')?.value ?? mappingList.querySelector(`[data-token="${token}"]`)?.dataset.dark ?? currentPreview.mappings.find((mapping) => mapping.name === token)?.dark;
+            semanticOverrides[token] = { light, dark };
+            applyBtn.disabled = true;
+            requestPreview();
+          });
+        });
+      }
+
+      mappingSearch.addEventListener('input', renderMappings);
+      backBtn.addEventListener('click', () => activateTab('generate'));
+
+      function scanCurrentPage() {
+        migrationPreviewItems = [];
+        appliedAuditProposals = [];
+        semanticSuggestionData = [];
+        semanticPreviewItems = [];
+        showMigrationStage(1);
+        scanBtn.disabled = true;
+        auditError.classList.remove('visible');
+        auditResults.classList.remove('visible');
+        auditProgress.classList.add('visible');
+        migrationReview.classList.remove('visible');
+        migrationResult.classList.remove('visible');
+        semanticStage.classList.remove('visible');
+        semanticPlaceholder.style.display = 'block';
+        semanticReview.classList.remove('visible');
+        semanticResult.classList.remove('visible');
+        parent.postMessage({ pluginMessage: { type: 'scan-page' } }, '*');
+      }
+
+      scanBtn.addEventListener('click', scanCurrentPage);
+      rescanBtn.addEventListener('click', scanCurrentPage);
+
+      function renderAudit(audit) {
+        currentAudit = audit;
+        auditTitle.textContent = `${audit.pageName} · color findings`;
+        auditSummary.innerHTML = `
+          <div class="metric"><strong>${audit.scannedNodes}</strong><span>Layers scanned</span></div>
+          <div class="metric"><strong>${audit.hardcodedPaintUsages}</strong><span>Hardcoded paints</span></div>
+          <div class="metric"><strong>${audit.uniqueHardcodedColors}</strong><span>Unique colors</span></div>
+          <div class="metric"><strong>${audit.variableBoundPaints}</strong><span>Variable-bound</span></div>
+          <div class="metric"><strong>${audit.groups.length}</strong><span>Suggested groups</span></div>
+          <div class="metric"><strong>${audit.translucentPaints}</strong><span>Translucent paints</span></div>
+        `;
+
+        if (!audit.groups.length) {
+          auditColors.innerHTML = `
+            <div class="empty">
+              No hardcoded solid colors found. This page is already using variables or contains no supported paints.
+            </div>`;
+        } else {
+          auditColors.innerHTML = audit.groups
+            .map(
+              (group) => `
+                <div class="color-finding">
+                  <input type="checkbox" data-select-group="${group.id}" aria-label="Select ${group.hex}" />
+                  <div class="finding-swatch" style="background:${group.hex}"></div>
+                  <div class="finding-copy">
+                    <strong>${group.hex} · ${group.suggestedName}</strong>
+                    <span>${group.occurrences} uses · ${group.fillCount} fills · ${group.strokeCount} strokes</span>
+                    <span>${group.exactColors.length > 1 ? `${group.exactColors.length} similar colors: ${group.exactColors.join(', ')}` : 'One exact color'}</span>
+                    <input class="token-name-input" data-token-name="${group.id}" value="imported/${group.suggestedName}-${group.id.replace('color-', '')}" disabled />
+                  </div>
+                  <button class="compact" data-audit-group="${group.id}">Show layers</button>
+                </div>`,
+            )
+            .join('');
+          auditColors.querySelectorAll('[data-audit-group]').forEach((button) => {
+            button.addEventListener('click', () => {
+              const group = audit.groups.find((item) => item.id === button.dataset.auditGroup);
+              if (!group) return;
+              parent.postMessage(
+                { pluginMessage: { type: 'select-audit-nodes', nodeIds: group.nodeIds } },
+                '*',
+              );
+            });
+          });
+          auditColors.querySelectorAll('[data-select-group]').forEach((checkbox) => {
+            checkbox.addEventListener('change', () => {
+              const input = auditColors.querySelector(`[data-token-name="${checkbox.dataset.selectGroup}"]`);
+              input.disabled = !checkbox.checked;
+              updateAuditSelectionControls();
+              migrationReview.classList.remove('visible');
+              migrationResult.classList.remove('visible');
+            });
+          });
+        }
+
+        updateAuditSelectionControls();
+        scanBtn.disabled = false;
+        auditProgress.classList.remove('visible');
+        auditResults.classList.add('visible');
+        showMigrationStage(2);
+      }
+
+      function updateAuditSelectionControls() {
+        const checkboxes = [...auditColors.querySelectorAll('[data-select-group]')];
+        const selected = checkboxes.filter((checkbox) => checkbox.checked).length;
+        reviewMigrationBtn.disabled = selected === 0;
+        selectAllColorsBtn.disabled = checkboxes.length === 0;
+        selectAllColorsBtn.textContent =
+          checkboxes.length > 0 && selected === checkboxes.length
+            ? 'Clear selection'
+            : 'Select all colors';
+      }
+
+      selectAllColorsBtn.addEventListener('click', () => {
+        const checkboxes = [...auditColors.querySelectorAll('[data-select-group]')];
+        const shouldSelect = checkboxes.some((checkbox) => !checkbox.checked);
+        checkboxes.forEach((checkbox) => {
+          checkbox.checked = shouldSelect;
+          const input = auditColors.querySelector(`[data-token-name="${checkbox.dataset.selectGroup}"]`);
+          if (input) input.disabled = !shouldSelect;
+        });
+        migrationReview.classList.remove('visible');
+        migrationResult.classList.remove('visible');
+        semanticStage.classList.remove('visible');
+        semanticReview.classList.remove('visible');
+        semanticResult.classList.remove('visible');
+        updateAuditSelectionControls();
+      });
+
+      function collectAuditProposals() {
+        if (!currentAudit) return [];
+        return [...auditColors.querySelectorAll('[data-select-group]:checked')].flatMap((checkbox) => {
+          const group = currentAudit.groups.find((item) => item.id === checkbox.dataset.selectGroup);
+          const input = auditColors.querySelector(`[data-token-name="${checkbox.dataset.selectGroup}"]`);
+          if (!group || !input) return [];
+          return [{
+            groupId: group.id,
+            name: input.value.trim(),
+            hex: group.hex,
+            exactColors: group.exactColors,
+            nodeIds: group.nodeIds,
+          }];
+        });
+      }
+
+      reviewMigrationBtn.addEventListener('click', () => {
+        const proposals = collectAuditProposals();
+        if (!proposals.length) return;
+        reviewMigrationBtn.disabled = true;
+        reviewMigrationBtn.textContent = 'Checking migration…';
+        parent.postMessage(
+          { pluginMessage: { type: 'preview-audit-migration', proposals } },
+          '*',
+        );
+      });
+
+      cancelMigrationBtn.addEventListener('click', () => {
+        showMigrationStage(2);
+      });
+
+      applyMigrationBtn.addEventListener('click', () => {
+        appliedAuditProposals = migrationPreviewItems.map(
+          ({ status, affectedLayers, ...proposal }) => proposal,
+        );
+        applyMigrationBtn.disabled = true;
+        applyMigrationBtn.textContent = 'Connecting layers…';
+        parent.postMessage(
+          {
+            pluginMessage: {
+              type: 'apply-audit-migration',
+              proposals: appliedAuditProposals,
+            },
+          },
+          '*',
+        );
+      });
+
+      function collectSemanticProposals() {
+        return semanticSuggestionData.map((suggestion) => {
+          const select = semanticSuggestions.querySelector(
+            `[data-semantic-for="${suggestion.primitiveName}"]`,
+          );
+          return {
+            primitiveName: suggestion.primitiveName,
+            semanticName: select?.value || '',
+            nodeIds: suggestion.nodeIds,
+          };
+        });
+      }
+
+      function requestSemanticPreview() {
+        reviewSemanticBtn.disabled = true;
+        reviewSemanticBtn.textContent = 'Checking mappings…';
+        parent.postMessage(
+          {
+            pluginMessage: {
+              type: 'preview-semantic-migration',
+              semanticProposals: collectSemanticProposals(),
+            },
+          },
+          '*',
+        );
+      }
+
+      reviewSemanticBtn.addEventListener('click', () => {
+        requestSemanticPreview();
+      });
+
+      function applySemanticConflictFix(item) {
+        if (!item.suggestedSemanticName) return false;
+        const select = semanticSuggestions.querySelector(
+          `[data-semantic-for="${item.primitiveName}"]`,
+        );
+        if (!select) return false;
+        select.value = item.suggestedSemanticName;
+        return true;
+      }
+
+      fixSemanticConflictsBtn.addEventListener('click', () => {
+        let fixed = false;
+        semanticPreviewItems
+          .filter((item) => item.status === 'Conflict')
+          .forEach((item) => {
+            fixed = applySemanticConflictFix(item) || fixed;
+          });
+        if (fixed) requestSemanticPreview();
+      });
+
+      backSemanticBtn.addEventListener('click', () => {
+        showMigrationStage(4);
+      });
+
+      applySemanticBtn.addEventListener('click', () => {
+        applySemanticBtn.disabled = true;
+        applySemanticBtn.textContent = 'Upgrading layers…';
+        parent.postMessage(
+          {
+            pluginMessage: {
+              type: 'apply-semantic-migration',
+              semanticProposals: semanticPreviewItems.map(
+                ({ status, affectedLayers, conflictReason, suggestedSemanticName, ...proposal }) =>
+                  proposal,
+              ),
+            },
+          },
+          '*',
+        );
+      });
+
+      function selectedModules() {
+        const pro = currentGeneratorTier === 'pro';
+        return {
+          componentTokens: pro && moduleTokens.checked,
+          componentLibrary: pro && moduleLibrary.checked,
+          dashboardTemplates: false,
+          projectType: pro && moduleLibrary.checked ? projectType.value : undefined,
+        };
+      }
+
+      function selectedVisualStyle() {
+        return currentGeneratorTier === 'pro' ? { density: document.getElementById('style-density').value, corners: document.getElementById('style-corners').value } : { density: 'comfortable', corners: 'soft' };
+      }
+      function updateStylePreview() {
+        const style = selectedVisualStyle();
+        const scale = style.density === 'compact' ? .75 : style.density === 'spacious' ? 1.25 : 1;
+        const radius = visualCornerRadius(8, style.corners);
+        document.querySelectorAll('[data-corner]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.corner === style.corners)));
+        const sample = document.getElementById('style-sample');
+        sample.style.padding = Math.round(16 * scale) + 'px';
+        sample.style.gap = Math.round(12 * scale) + 'px';
+        sample.style.borderRadius = visualCornerRadius(12, style.corners) + 'px';
+        ['style-sample-input', 'style-sample-button'].forEach((id) => {
+          const item = document.getElementById(id);
+          item.style.borderRadius = radius + 'px';
+          item.style.padding = '10px ' + Math.round(16 * scale) + 'px';
+        });
+        document.getElementById('style-description').textContent = style.density + ' spacing with ' + style.corners + ' corners · Card ' + visualCornerRadius(12, style.corners) + 'px / Controls ' + radius + 'px';
+        currentPreview = null;
+        reviewTab.disabled = true;
+        applyBtn.disabled = true;
+      }
+      document.querySelectorAll('[data-corner]').forEach(button => button.addEventListener('click', () => {
+        document.getElementById('style-corners').value = button.dataset.corner;
+        updateStylePreview();
+      }));
+      ['style-density', 'style-corners'].forEach((id) => document.getElementById(id).addEventListener('change', updateStylePreview));
+      function updateModuleSelection() {
+        libraryEstimate = null;
+        libraryEstimateLabel.textContent = 'Checking previous library generation times…';
+        parent.postMessage({ pluginMessage: { type: 'request-library-estimate', foundationMode: foundationMode.value, generationModules: selectedModules() } }, '*');
+        const showProjectType = currentGeneratorTier === 'pro' && moduleLibrary.checked;
+        projectType.closest('label').hidden = !showProjectType;
+        document.getElementById('project-type-hint').hidden = !showProjectType;
+        if (moduleLibrary.checked) moduleTokens.checked = true;
+        moduleTokens.disabled = moduleLibrary.checked;
+        updateStylePreview();
+        document.getElementById('visual-style-section').hidden = !(currentGeneratorTier === 'pro' && moduleLibrary.checked);
+        proIconsSection.hidden = !(currentGeneratorTier === 'pro' && moduleLibrary.checked);
+        moduleSummary.textContent = moduleLibrary.checked ? 'Foundations + component tokens + component library.'
+          : moduleTokens.checked ? 'Foundations + component tokens. No components will be built.'
+          : 'Foundations only. No component tokens or components will be built.';
+        if (showProjectType) moduleSummary.textContent += ` ${projectType.selectedOptions[0].textContent} preset.`;
+        currentPreview = null;
+        reviewTab.disabled = true;
+        applyBtn.disabled = true;
+        const reuse = currentGeneratorTier === 'pro' && foundationMode.value === 'reuse';
+        if (reuse) moduleSummary.textContent = moduleSummary.textContent.replace('Foundations', 'Existing foundations reused');
+        [primaryPicker, primaryHex, secondaryPicker, secondaryHex, tertiaryPicker, tertiaryHex, displayFont, bodyFont, monoFont].forEach((control) => { control.disabled = reuse; });
+        foundationNote.textContent = reuse
+          ? 'Current Figma values and styles are the source of truth. Saved plugin color/font settings above will not be applied. Missing dependencies must be reviewed before generation.'
+          : 'This explicitly regenerates foundations from the plugin settings above and can overwrite manual foundation edits. Review the proposed changes before Apply.';
+      }
+      foundationMode.addEventListener('change', () => {
+        dismissFoundationToast();
+        foundationChoiceTouched = true;
+        updateModuleSelection();
+        if (foundationMode.value === 'reuse') {
+          parent.postMessage({ pluginMessage: { type: 'check-foundations-for-reuse' } }, '*');
+        }
+      });
+      [moduleTokens, moduleLibrary, projectType].forEach((control) => control.addEventListener('change', updateModuleSelection));
+
+      function setGeneratorTier(tier) {
+        dismissFoundationToast();
+        currentGeneratorTier = tier === 'pro' && entitlementPlan === 'pro' ? 'pro' : 'free';
+        const isProGenerator = currentGeneratorTier === 'pro';
+        proTypographySection?.classList.remove('pro-locked');
+        generationOptions.style.display = isProGenerator ? '' : 'none';
+        updateModuleSelection();
+        iconPage.disabled = !isProGenerator;
+        generateBtn.textContent = isProGenerator ? 'Preview Design System' : 'Preview Free Foundation';
+        generatorTitle.textContent = isProGenerator ? 'Build your complete design system' : 'Build your free foundation';
+      }
+
+      function renderProductState(state) {
+        const plan = state?.plan || 'free';
+        const isPro = plan === 'pro';
+        const becamePro = productStateInitialized && entitlementPlan !== 'pro' && isPro;
+        const becameFree = productStateInitialized && entitlementPlan === 'pro' && !isPro;
+        entitlementPlan = plan;
+        currentPlanLabel.textContent = isPro ? 'Pro · One-time' : 'Free';
+        planStatusBadge.textContent = isPro ? 'Pro active' : 'Free plan';
+        plansBtn.textContent = isPro ? 'Pro active' : 'Upgrade · $5';
+        plansBtn.classList.toggle('is-pro', isPro);
+        proActiveSummary.hidden = !isPro;
+        const activationUsage = state?.license?.activationUsage;
+        const activationLimit = state?.license?.activationLimit;
+        licenseDeviceUsage.textContent = Number.isFinite(activationUsage) && Number.isFinite(activationLimit)
+          ? `${activationUsage} of ${activationLimit} device activations currently in use.`
+          : 'Activated on this device.';
+        deactivateLicenseBtn.hidden = !isPro;
+        if (!productStateInitialized) {
+          productStateInitialized = true;
+          setGeneratorTier(isPro ? 'pro' : 'free');
+          openWorkflow('generator');
+        }
+        if (becamePro) {
+          setGeneratorTier('pro');
+          openWorkflow('generator');
+        }
+        if (becameFree) {
+          setGeneratorTier('free');
+          openPlanChooser();
+        }
+        const usage = state?.usage || {};
+        const metrics = [
+          ['previews', 'System previews'],
+          ['generations', 'Systems generated'],
+          
+          
+          
+        ];
+        usageGrid.innerHTML = metrics
+          .map(
+            ([key, label]) => `
+              <div class="usage-item">
+                <strong>${usage[key] || 0}</strong>
+                <span>${label}</span>
+              </div>`,
+          )
+          .join('');
+      }
+
+      generateBtn.addEventListener('click', () => {
+        if (!generateBtn.dispatchEvent(new Event('validate-component-icons', { cancelable: true }))) return;
+        foundationChoiceTouched = true;
+        const primary = normalizeHex(primaryHex.value);
+        const secondary = normalizeHex(secondaryHex.value);
+        const tertiary = normalizeHex(tertiaryHex.value);
+        const fonts = {
+          display: displayFont.value.trim(),
+          body: bodyFont.value.trim(),
+          mono: monoFont.value.trim(),
+        };
+        if (!primary || !secondary || !tertiary || !fonts.display || !fonts.body || !fonts.mono) {
+          errorBox.textContent = 'Enter valid hex colors like #6366F1';
+          errorBox.classList.add('visible');
+          return;
+        }
+
+        errorBox.classList.remove('visible');
+        result.classList.remove('visible');
+        progress.classList.remove('visible');
+        setCreationMode('preview');
+        updateCreationProgress(10, 'Preparing palettes and semantic mappings…', 'This preview is read-only. Nothing is being written to your Figma file.');
+        appShell.classList.add('is-creating');
+        activateTab('creating');
+        generateBtn.disabled = true;
+        currentColors = { primary, secondary, tertiary };
+        currentFonts = fonts;
+        semanticOverrides = {};
+        requestPreview();
+      });
+
+      function syncPreviewIconStatus() {
+        const status = document.getElementById('review-icon-status');
+        const pending = Boolean(currentPreview?.iconPreflightPending);
+        const error = currentPreview?.iconPreflightError;
+        status.hidden = !(pending || error);
+        status.textContent = error || (pending ? 'Checking component icons. You can review colors and collection changes while this finishes.' : '');
+        document.getElementById('retry-icon-preview').hidden = !error;
+        if (pending || error) applyBtn.disabled = true;
+      }
+
+      document.getElementById('retry-icon-preview').addEventListener('click', () => {
+        if (!currentPreview) return;
+        currentPreview.iconPreflightPending = true;
+        currentPreview.iconPreflightError = undefined;
+        syncPreviewIconStatus();
+        requestPreview();
+      });
+
+      applyBtn.addEventListener('click', () => {
+        if (!reviewedSettings || !currentPreview || currentPreview.iconPreflightPending || currentPreview.iconPreflightError
+          || currentPreview.iconPreflight?.missing?.length) return;
+        applyBtn.disabled = true;
+        workflowStep = 3;
+        workflowApplied = false;
+        updateWorkflow();
+        progress.classList.remove('visible');
+        result.classList.remove('visible');
+        errorBox.classList.remove('visible');
+        setCreationMode('generate');
+        updateCreationProgress(5, 'Preparing your Figma file…', 'Checking existing collections, styles, and component structures.');
+        appShell.classList.add('is-creating');
+        activateTab('creating');
+        parent.postMessage(
+          {
+            pluginMessage: {
+              ...reviewedSettings,
+              type: 'generate',
+              foundationRevision: currentPreview.foundationReuse?.revision,
+            },
+          },
+          '*',
+        );
+      });
+
+      window.onmessage = (event) => {
+        const message = event.data.pluginMessage;
+        if (!message) return;
+        if (message.type === 'reuse-foundation-check' && foundationMode.value === 'reuse' && currentGeneratorTier === 'pro' && !message.exists) {
+          foundationToast.hidden = false;
+          foundationToastMessage.innerHTML = '<strong>No foundations found</strong><p>Create your Decision Studio foundations first, then reuse them to build components. Nothing in your file has changed.</p>';
+          foundationNote.textContent = 'No Decision Studio mapped colors were found in this file. Choose “Create / update foundations from plugin settings” first. If you already created them, check the file and collection name. Nothing was changed.';
+        }
+        if (message.type === 'library-estimate' && message.mode === foundationMode.value) {
+          libraryEstimate = message.samples && Number.isFinite(message.upperMs) ? message : null;
+          libraryEstimateLabel.textContent = libraryEstimate
+            ? `Estimated library time: ${durationLabel(message.lowerMs)}–${durationLabel(message.upperMs)} · based on ${message.samples} recent comparable run(s) on this installation. Approximate; excludes foundations.`
+            : 'Library time: not measured yet for this type of run. Elapsed time will be shown and saved to improve future estimates.';
+        }
+        if (message.type === 'foundation-status') {
+          if (!foundationChoiceTouched) {
+            foundationChoiceTouched = true;
+            foundationMode.value = message.exists ? 'reuse' : 'update';
+          }
+          if (!componentLibraryChoiceTouched && message.hasComponentLibrary) moduleLibrary.checked = true;
+          updateModuleSelection();
+        }
+
+        if (message.type === 'product-state') {
+          renderProductState(message.state);
+        }
+        if (message.type === 'license-result') {
+          licenseStatus.textContent = message.message || '';
+          activateLicenseBtn.disabled = false;
+          activateLicenseBtn.textContent = message.action === 'activate' && message.ok ? 'License activated' : 'Activate license';
+          deactivateLicenseBtn.disabled = false; deactivateLicenseBtn.textContent = 'Deactivate Pro on this device';
+          deactivationConfirmPending = false;
+          licenseManagementStatus.textContent = message.action === 'deactivate' ? (message.message || '') : '';
+          if (message.action === 'activate' && message.ok) licenseKeyInput.value = '';
+        }
+
+        if (message.type === 'last-colors') {
+          const primary = normalizeHex(message.colors?.primary || '');
+          const secondary = normalizeHex(message.colors?.secondary || '');
+          const tertiary = normalizeHex(message.colors?.tertiary || '');
+          if (primary && secondary && tertiary) {
+            primaryHex.value = primary;
+            primaryPicker.value = primary;
+            secondaryHex.value = secondary;
+            secondaryPicker.value = secondary;
+            tertiaryHex.value = tertiary;
+            tertiaryPicker.value = tertiary;
+            currentColors = { primary, secondary, tertiary };
+            if (message.colors.fonts) {
+              currentFonts = message.colors.fonts;
+              displayFont.value = currentFonts.display;
+              bodyFont.value = currentFonts.body;
+              monoFont.value = currentFonts.mono;
+            }
+          }
+        }
+
+        if (message.type === 'font-families') {
+          const families = message.families || [];
+          const renderOptions = (select, selected) => {
+            const values = families.includes(selected) ? families : [selected, ...families];
+            select.innerHTML = values
+              .map((family) => {
+                const safe = family
+                  .replace(/&/g, '&amp;')
+                  .replace(/</g, '&lt;')
+                  .replace(/"/g, '&quot;');
+                return `<option value="${safe}"${family === selected ? ' selected' : ''}>${safe}</option>`;
+              })
+              .join('');
+          };
+          renderOptions(displayFont, currentFonts.display);
+          renderOptions(bodyFont, currentFonts.body);
+          renderOptions(monoFont, currentFonts.mono);
+        }
+
+        if (message.type === 'icon-pages') {
+          const pages = message.pages || [];
+          currentIconPageId = message.selectedPageId && pages.some((page) => page.id === message.selectedPageId)
+            ? message.selectedPageId
+            : pages[0]?.id || '';
+          iconPage.innerHTML = pages.length
+            ? pages.map((page, index) => `<option value="${page.id}"${page.id === currentIconPageId ? ' selected' : ''}>${page.name} · ${page.componentCount.toLocaleString()} icon components${index === 0 ? ' · Recommended' : ''}</option>`).join('')
+            : '<option value="">No local icon components found</option>';
+          iconPage.disabled = pages.length === 0;
+        }
+
+        if (message.type === 'preview-icons') {
+          if (!currentPreview || message.previewRequestId !== previewRequestId) return;
+          currentPreview.iconPreflightPending = false;
+          currentPreview.iconPreflightError = message.error;
+          currentPreview.iconPreflight = message.iconPreflight;
+          applyBtn.disabled = Boolean(message.error) || currentPreview.collections.some(collection => collection.conflicts > 0);
+          syncPreviewIconStatus();
+          applyBtn.dispatchEvent(new Event('icon-preflight-updated'));
+        }
+        if (message.type === 'preview-data') {
+          if (message.previewRequestId !== undefined && message.previewRequestId !== previewRequestId) return;
+          stopCreationTimer();
+          reviewedSettings = { ...pendingSettings, visualStyle: message.visualStyle ?? pendingSettings.visualStyle };
+          currentPreview = message.preview;
+          reviewTab.disabled = false;
+          generateBtn.disabled = false;
+          applyBtn.disabled = false;
+          progress.classList.remove('visible');
+          appShell.classList.remove('is-creating');
+          renderPreview();
+          syncPreviewIconStatus();
+          workflowStep = 2;
+          workflowApplied = false;
+          activateTab('review');
+        }
+
+        if (message.type === 'audit-data') {
+          renderAudit(message.audit);
+        }
+
+        if (message.type === 'audit-error') {
+          scanBtn.disabled = false;
+          auditProgress.classList.remove('visible');
+          auditError.textContent = message.message;
+          auditError.classList.add('visible');
+          reviewMigrationBtn.disabled = false;
+          reviewMigrationBtn.textContent = 'Review Selected Groups';
+          applyMigrationBtn.disabled = false;
+          applyMigrationBtn.textContent = 'Apply Primitives & Continue';
+          reviewSemanticBtn.disabled = false;
+          reviewSemanticBtn.textContent = 'Continue to Review';
+          applySemanticBtn.disabled = false;
+          applySemanticBtn.textContent = 'Apply Semantic Migration';
+          const continueButton = document.getElementById('continue-semantic-btn');
+          if (continueButton) {
+            continueButton.disabled = false;
+            continueButton.textContent = 'Continue to Semantic Roles';
+          }
+        }
+
+        if (message.type === 'audit-migration-preview') {
+          migrationPreviewItems = message.items || [];
+          const conflicts = migrationPreviewItems.filter((item) => item.status === 'Conflict').length;
+          const totalLayers = migrationPreviewItems.reduce(
+            (total, item) => total + item.affectedLayers,
+            0,
+          );
+          migrationSummary.textContent = `${migrationPreviewItems.length} token proposals · up to ${totalLayers} affected layers. Similar colors will use the representative group color shown in the audit.`;
+          migrationItems.innerHTML = migrationPreviewItems
+            .map(
+              (item) => `
+                <div class="migration-item">
+                  <span><strong>${item.name || 'Invalid name'}</strong><br><span class="impact-detail">${item.hex} · ${item.affectedLayers} layers · ${item.exactColors.length} exact color${item.exactColors.length === 1 ? '' : 's'}</span></span>
+                  <span class="status ${item.status === 'Conflict' ? 'fail' : item.status.toLowerCase()}">${item.status}</span>
+                </div>`,
+            )
+            .join('');
+          applyMigrationBtn.disabled = conflicts > 0;
+          applyMigrationBtn.textContent = conflicts
+            ? 'Resolve Conflicts to Continue'
+            : 'Apply Primitives & Continue';
+          reviewMigrationBtn.disabled = false;
+          reviewMigrationBtn.textContent = 'Review Selected Groups';
+          showMigrationStage(3);
+          migrationReview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        if (message.type === 'audit-migration-complete') {
+          applyMigrationBtn.disabled = false;
+          applyMigrationBtn.textContent = 'Apply Primitives & Continue';
+          migrationReview.classList.remove('visible');
+          migrationResult.innerHTML = `
+            <strong>Migration complete</strong>
+            <ul class="summary-list">
+              <li>${message.result.variablesCreated} variables created</li>
+              <li>${message.result.variablesReused} variables reused</li>
+              <li>${message.result.paintBindings} paints connected across ${message.result.layersUpdated} layers</li>
+              <li>Analyzing usage to suggest semantic roles…</li>
+            </ul>`;
+          migrationResult.classList.add('visible');
+          semanticPlaceholder.style.display = 'block';
+          showMigrationStage(4);
+          parent.postMessage(
+            {
+              pluginMessage: {
+                type: 'suggest-semantic-roles',
+                proposals: appliedAuditProposals,
+              },
+            },
+            '*',
+          );
+        }
+
+        if (message.type === 'semantic-suggestions') {
+          semanticSuggestionData = message.suggestions || [];
+          const roles = message.roles || [];
+          semanticSuggestions.innerHTML = semanticSuggestionData
+            .map(
+              (suggestion) => `
+                <div class="semantic-card">
+                  <div class="finding-swatch" style="width:30px;height:30px;background:${suggestion.primitiveHex}"></div>
+                  <div class="finding-copy">
+                    <strong>${suggestion.primitiveName}</strong>
+                    <span>${suggestion.evidence} · ${suggestion.textUses} text · ${suggestion.fillUses} fills · ${suggestion.strokeUses} strokes</span>
+                    <select data-semantic-for="${suggestion.primitiveName}">
+                      <option value="">Skip semantic mapping</option>
+                      ${roles.map((role) => `<option value="${role}" ${role === suggestion.suggestedRole ? 'selected' : ''}>${role}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>`,
+            )
+            .join('');
+          if (!semanticSuggestionData.length) {
+            semanticSuggestions.innerHTML = '<div class="empty">No migrated primitive usage was found to map. Rescan the page and confirm the selected layers were connected.</div>';
+            reviewSemanticBtn.disabled = true;
+          } else {
+            reviewSemanticBtn.disabled = false;
+          }
+          semanticReview.classList.remove('visible');
+          semanticPlaceholder.style.display = 'none';
+          showMigrationStage(4);
+          semanticStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        if (message.type === 'semantic-migration-preview') {
+          semanticPreviewItems = message.items || [];
+          const conflicts = semanticPreviewItems.filter((item) => item.status === 'Conflict').length;
+          const skipped = semanticPreviewItems.filter((item) => item.status === 'Skip').length;
+          const affected = semanticPreviewItems.reduce(
+            (total, item) => total + item.affectedLayers,
+            0,
+          );
+          semanticReviewSummary.textContent = `${semanticPreviewItems.length - skipped} approved mappings · ${skipped} skipped · up to ${affected} compatible layers. Each approved semantic token will alias the selected primitive in both Light and Dark modes.`;
+          semanticReviewItems.innerHTML = semanticPreviewItems
+            .map(
+              (item, index) => `
+                <div class="migration-item">
+                  <span><strong>${item.primitiveName} → ${item.semanticName || 'Skipped'}</strong><br><span class="impact-detail">${item.conflictReason || `${item.affectedLayers} compatible layers`}</span></span>
+                  <span>
+                    ${item.status === 'Conflict' && item.suggestedSemanticName ? `<button class="compact" data-fix-semantic="${index}">Auto fix → ${item.suggestedSemanticName}</button>` : ''}
+                    <span class="status ${item.status === 'Conflict' ? 'fail' : item.status.toLowerCase()}">${item.status}</span>
+                  </span>
+                </div>`,
+            )
+            .join('');
+          semanticReviewItems.querySelectorAll('[data-fix-semantic]').forEach((button) => {
+            button.addEventListener('click', () => {
+              const item = semanticPreviewItems[Number(button.dataset.fixSemantic)];
+              if (item && applySemanticConflictFix(item)) requestSemanticPreview();
+            });
+          });
+          fixSemanticConflictsBtn.disabled = !semanticPreviewItems.some(
+            (item) => item.status === 'Conflict' && item.suggestedSemanticName,
+          );
+          applySemanticBtn.disabled = conflicts > 0 || semanticPreviewItems.every((item) => item.status === 'Skip');
+          applySemanticBtn.textContent = conflicts
+            ? 'Resolve Conflicts to Continue'
+            : 'Apply Semantic Migration';
+          reviewSemanticBtn.disabled = false;
+          reviewSemanticBtn.textContent = 'Continue to Review';
+          showMigrationStage(5);
+          semanticReview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        if (message.type === 'semantic-migration-complete') {
+          applySemanticBtn.disabled = false;
+          applySemanticBtn.textContent = 'Apply Semantic Migration';
+          semanticReview.classList.remove('visible');
+          semanticResult.innerHTML = `
+            <strong>Semantic migration complete</strong>
+            <ul class="summary-list">
+              <li>${message.result.variablesCreated} semantic variables created</li>
+              <li>${message.result.variablesUpdated} semantic variables updated in place</li>
+              <li>${message.result.paintBindings} paints upgraded across ${message.result.layersUpdated} layers</li>
+              <li>Rescan the page to review anything that remains.</li>
+            </ul>`;
+          showMigrationStage(6);
+          semanticResult.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        if (message.type === 'progress') {
+          if (message.step === 'library' && !libraryStartedAt) libraryStartedAt = Date.now();
+          progressLabel.textContent = message.label;
+          progressFill.style.width = `${message.percent}%`;
+          progressDetail.textContent = message.detail || '';
+          updateCreationProgress(message.percent, message.label, message.detail);
+        }
+
+        if (message.type === 'complete') {
+          stopCreationTimer();
+          generateBtn.disabled = false;
+          applyBtn.disabled = true;
+          reviewTab.disabled = true;
+          reviewedSettings = null;
+          currentPreview = null;
+          progress.classList.remove('visible');
+          appShell.classList.remove('is-creating');
+          activateTab('generate');
+          const freeGeneration = message.result.generationTier === 'free';
+          result.innerHTML = message.result.foundationsReused ? `
+            <strong>Components generated using current Figma foundations</strong>
+            <p>Foundation variables, color styles, typography, and effect styles were preserved without rewriting them.</p>
+            <ul class="summary-list">${componentScopeResult(message.result.componentLibraryQa)}<li>${message.result.componentCount} component tokens connected</li><li>${message.result.componentLibraryCount} component variants in the selected library</li><li>${message.result.componentLibraryQa ? 'Library QA: ' + (message.result.componentLibraryQa.passed ? 'Passed' : 'Review needed') : 'Library generation and QA not requested.'}</li></ul>
+          ` : freeGeneration ? `
+            <strong>Free Light-mode color and typography system created or safely updated</strong>
+            <ul class="summary-list">
+              <li>${message.result.primitiveCount} primitive colors</li>
+              <li>${message.result.semanticCount} mapped semantic colors · Light mode</li>
+              <li>${message.result.colorStyleCount} connected Figma color styles</li>
+              <li>${message.result.typographyCount} typography variables and ${message.result.textStyleCount} connected text styles</li>
+              <li>${message.result.radiusCount} border-radius variables and ${message.result.opacityCount} opacity variables</li>
+              <li>${message.result.effectStyleCount} connected effect styles</li>
+              <li>Dark mode, component tokens/library, and full QA are available in Pro for a $5 one-time payment.</li>
+            </ul>
+          ` : `
+            <strong>Design system created or safely updated</strong>
+            <ul class="summary-list">
+              <li>${message.result.primitiveCount} primitive colors</li>
+              <li>${message.result.semanticCount} semantic colors (Light + Dark)</li>
+              <li>${message.result.colorStyleCount} connected Figma color styles</li>
+              <li>${message.result.componentCount} component color tokens</li>
+              ${message.result.componentLibraryQa ? `${componentScopeResult(message.result.componentLibraryQa)}<li>${message.result.componentLibraryCount} component variants in the file</li>
+              <li>${message.result.componentTextStyleBindingCount} component text layers connected to text styles</li>
+              <li>Library QA: ${message.result.componentLibraryQa.passed ? 'Passed' : 'Review needed'} · ${message.result.componentLibraryQa.componentSetsChecked} sets checked · ${message.result.componentLibraryQa.missingComponentSets.length} missing sets · ${message.result.componentLibraryQa.detachedTextStyles} detached text styles · ${message.result.componentLibraryQa.detachedEffectStyles} detached effects · ${message.result.componentLibraryQa.unboundColorPaints} unbound colors · ${message.result.componentLibraryQa.verticalHugIssues} layout issues · ${message.result.componentLibraryQa.unresolvedIcons} unresolved icons · ${message.result.componentLibraryQa.duplicateVariants} duplicate variants</li>
+              <li>Accessibility QA: ${message.result.componentLibraryQa.accessibilityBlockingIssues === 0 ? 'Passed' : 'Review needed'} · ${message.result.componentLibraryQa.accessibilityChecks} checks · ${message.result.componentLibraryQa.accessibilityBlockingIssues} blockers · ${message.result.componentLibraryQa.accessibilityWarnings} warnings</li>
+              ${message.result.componentLibraryQa.accessibilityIssues.length ? `<li>Accessibility findings: ${message.result.componentLibraryQa.accessibilityIssues.slice(0, 5).join('; ')}${message.result.componentLibraryQa.accessibilityIssues.length > 5 ? `; +${message.result.componentLibraryQa.accessibilityIssues.length - 5} more` : ''}</li>` : ''}
+              ${message.result.componentLibraryQa.compositionIssues.length ? `<li>Composition findings: ${message.result.componentLibraryQa.compositionIssues.slice(0, 5).join('; ')}${message.result.componentLibraryQa.compositionIssues.length > 5 ? `; +${message.result.componentLibraryQa.compositionIssues.length - 5} more` : ''}</li>` : ''}
+              ${message.result.componentLibraryQa.unresolvedIconRequests.length ? `<li>Missing icon matches: ${message.result.componentLibraryQa.unresolvedIconRequests.slice(0, 6).join('; ')}${message.result.componentLibraryQa.unresolvedIconRequests.length > 6 ? `; +${message.result.componentLibraryQa.unresolvedIconRequests.length - 6} more` : ''}</li>` : ''}
+              <li>Component page: ${message.result.componentLibraryPageName}</li>` : '<li>Component library and templates skipped. Existing assets preserved; library QA not run.</li>'}
+              <li>${message.result.typographyCount} typography variables</li>
+              <li>${message.result.radiusCount} radius + ${message.result.opacityCount} opacity tokens</li>
+              <li>${message.result.textStyleCount} text styles + ${message.result.effectStyleCount} effect styles</li>
+              <li>Reference page: ${message.result.referencePageName}</li>
+            </ul>
+          `;
+          if (message.result.libraryDurationMs !== undefined) result.innerHTML += `<p>Component library completed in ${durationLabel(message.result.libraryDurationMs)}. Timing saved locally for future estimates.</p>`;
+          result.classList.add('visible');
+          parent.postMessage({ pluginMessage: { type: 'request-library-estimate', foundationMode: foundationMode.value, generationModules: selectedModules() } }, '*');
+          result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          workflowStep = 3;
+          workflowApplied = true;
+          updateWorkflow();
+        }
+
+        if (message.type === 'error') {
+          if (message.previewRequestId !== undefined && message.previewRequestId !== previewRequestId) return;
+          stopCreationTimer();
+          generateBtn.disabled = false;
+          applyBtn.disabled = false;
+          progress.classList.remove('visible');
+          appShell.classList.remove('is-creating');
+          activateTab('generate');
+          errorBox.textContent = message.message;
+          errorBox.classList.add('visible');
+        }
+      };
+
+      parent.postMessage({ pluginMessage: { type: 'request-product-state' } }, '*');
+      parent.postMessage({ pluginMessage: { type: 'request-foundation-status' } }, '*');
+      parent.postMessage({ pluginMessage: { type: 'request-last-colors' } }, '*');
+      parent.postMessage({ pluginMessage: { type: 'request-font-families' } }, '*');
+      parent.postMessage({ pluginMessage: { type: 'request-icon-pages' } }, '*');
+      iconPage.addEventListener('change', () => { currentIconPageId = iconPage.value; });
+      updateWorkflow();
+    </script>
+  </body>
+</html>

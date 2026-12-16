@@ -1,0 +1,31 @@
+{
+  "name": "decision-studio",
+  "version": "1.0.0",
+  "description": "Generate, review, and migrate accessible Figma design-system variables and styles.",
+  "main": "code.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:development": "node build.mjs --development",
+    "build:review-pilot": "node build.mjs --review-pilot",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "node test.mjs",
+    "check:pilot": "npm run typecheck && npm run lint && npm test && node --test tests/inhouse-ui.test.mjs tests/review-pilot.test.mjs && npm run build:review-pilot && node --test tests/pilot-startup.test.mjs",
+    "check": "npm run check:pilot && npm run build",
+    "watch": "node build.mjs --watch"
+  },
+  "author": "Decision Studio",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@figma/eslint-plugin-figma-plugins": "*",
+    "@figma/plugin-typings": "^1.132.0",
+    "esbuild": "^0.28.1",
+    "eslint": "^9.39.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.57.1",
+    "espree": "10.4.0"
+  },
+  "private": true
+}
